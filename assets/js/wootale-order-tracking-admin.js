@@ -81,7 +81,7 @@
 
 		setPreviewText( '.wootale-builder-preview__support-text', supportText );
 		setPreviewText( '.wootale-builder-preview__support-link', supportLinkText );
-		setPreviewVisibility( '.wootale-builder-preview__support-link', !! supportLinkText && !! supportUrl );
+		setPreviewVisibility( '.wootale-builder-preview__support-link', !! supportLinkText );
 
 		var processingLabel = data.get( 'wootale_order_tracking_settings[steps][processing][label]' ) || 'Processing';
 		setPreviewText( '.wootale-builder-preview__pill.is-success', processingLabel );
@@ -108,13 +108,27 @@
 		setPreviewVisibility( '[data-preview-card="payment-method"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_payment_method]' ) );
 		setPreviewVisibility( '[data-preview-card="billing-email"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_billing_email]' ) );
 		setPreviewVisibility( '[data-preview-block="order-summary"]', !! data.get( 'wootale_order_tracking_settings[general][show_order_summary]' ) );
-		setPreviewVisibility( '[data-preview-block="shipping-address"]', !! data.get( 'wootale_order_tracking_settings[general][show_shipping_address]' ) );
+		var showShippingAddress = !! data.get( 'wootale_order_tracking_settings[general][show_shipping_address]' );
+		var showContactEmail = !! data.get( 'wootale_order_tracking_settings[general][show_contact_email]' );
+		var showContactPhone = !! data.get( 'wootale_order_tracking_settings[general][show_contact_phone]' );
+		setPreviewVisibility( '[data-preview-block="shipping-address"]', showShippingAddress );
+		setPreviewVisibility( '[data-preview-contact="email"]', !! data.get( 'wootale_order_tracking_settings[general][show_contact_email]' ) );
+		setPreviewVisibility( '[data-preview-contact="phone"]', !! data.get( 'wootale_order_tracking_settings[general][show_contact_phone]' ) );
+		setPreviewVisibility( '[data-preview-block="contact-details"]', showShippingAddress && ( showContactEmail || showContactPhone ) );
 		setPreviewVisibility( '[data-preview-block="order-notes"]', !! data.get( 'wootale_order_tracking_settings[general][show_order_notes]' ) );
 		setPreviewVisibility( '[data-preview-block="support-message"]', !! data.get( 'wootale_order_tracking_settings[general][show_support_message]' ) );
 
 		var visibleInfoCards = preview.querySelectorAll( '[data-preview-card]:not([hidden])' );
 		setPreviewVisibility( '[data-preview-block="info-cards"]', visibleInfoCards.length > 0 );
 		preview.classList.toggle( 'is-disabled', ! data.get( 'wootale_order_tracking_settings[general][enable_enhanced_ui]' ) );
+
+		root.querySelectorAll( '.wootale-builder__range input[type="range"]' ).forEach( function ( range ) {
+			var output = range.parentElement ? range.parentElement.querySelector( 'output' ) : null;
+
+			if ( output ) {
+				output.textContent = range.value + 'px';
+			}
+		} );
 	};
 
 	form.addEventListener( 'input', updatePreview );

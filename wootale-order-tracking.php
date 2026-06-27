@@ -167,6 +167,8 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 					'enable_enhanced_ui' => true,
 					'show_order_summary' => true,
 					'show_shipping_address' => true,
+					'show_contact_email' => true,
+					'show_contact_phone' => true,
 					'show_order_notes'  => true,
 					'show_support_message' => true,
 				),
@@ -228,6 +230,8 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 				array( 'general', 'enable_enhanced_ui' ),
 				array( 'general', 'show_order_summary' ),
 				array( 'general', 'show_shipping_address' ),
+				array( 'general', 'show_contact_email' ),
+				array( 'general', 'show_contact_phone' ),
 				array( 'general', 'show_order_notes' ),
 				array( 'general', 'show_support_message' ),
 				array( 'info_cards', 'show_order_date' ),
@@ -339,6 +343,9 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 							</div>
 						</div>
 						<div class="wootale-builder__preview" id="wootale-live-preview">
+							<div class="wootale-builder__preview-head">
+								<h2><?php esc_html_e( 'Preview Screen', 'wootale-order-tracking' ); ?></h2>
+							</div>
 							<?php $this->render_admin_preview( $settings ); ?>
 						</div>
 					</div>
@@ -380,6 +387,8 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 			$this->render_checkbox_field( 'general][enable_enhanced_ui', esc_html__( 'Enable enhanced tracking UI', 'wootale-order-tracking' ), ! empty( $settings['general']['enable_enhanced_ui'] ) );
 			$this->render_checkbox_field( 'general][show_order_summary', esc_html__( 'Show order summary', 'wootale-order-tracking' ), ! empty( $settings['general']['show_order_summary'] ) );
 			$this->render_checkbox_field( 'general][show_shipping_address', esc_html__( 'Show shipping address', 'wootale-order-tracking' ), ! empty( $settings['general']['show_shipping_address'] ) );
+			$this->render_checkbox_field( 'general][show_contact_email', esc_html__( 'Show contact email under shipping address', 'wootale-order-tracking' ), ! empty( $settings['general']['show_contact_email'] ) );
+			$this->render_checkbox_field( 'general][show_contact_phone', esc_html__( 'Show contact phone under shipping address', 'wootale-order-tracking' ), ! empty( $settings['general']['show_contact_phone'] ) );
 			$this->render_checkbox_field( 'general][show_order_notes', esc_html__( 'Show order notes', 'wootale-order-tracking' ), ! empty( $settings['general']['show_order_notes'] ) );
 			$this->render_checkbox_field( 'general][show_support_message', esc_html__( 'Show support message', 'wootale-order-tracking' ), ! empty( $settings['general']['show_support_message'] ) );
 			$this->render_builder_card( 'General', 'Enable or hide the main tracking interface elements.', (string) ob_get_clean() );
@@ -680,14 +689,22 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 						<h4><?php esc_html_e( 'Shipping Address', 'wootale-order-tracking' ); ?></h4>
 						<p><?php esc_html_e( '378 Rocky New Extension', 'wootale-order-tracking' ); ?></p>
 						<p><?php esc_html_e( 'Bandarban', 'wootale-order-tracking' ); ?></p>
+						<div class="wootale-builder-preview__contact" data-preview-block="contact-details">
+							<span data-preview-contact="email"><?php esc_html_e( 'Email: customer@example.com', 'wootale-order-tracking' ); ?></span>
+							<span data-preview-contact="phone"><?php esc_html_e( 'Phone Number: +880 1712 345678', 'wootale-order-tracking' ); ?></span>
+						</div>
 					</div>
 				</div>
 				<div class="wootale-builder-preview__panel" data-preview-block="order-notes">
 					<h4><?php esc_html_e( 'Order Notes', 'wootale-order-tracking' ); ?></h4>
 					<p><?php esc_html_e( 'Leave at the front desk if no one answers the door.', 'wootale-order-tracking' ); ?></p>
 				</div>
-				<div class="wootale-builder-preview__support" data-preview-block="support-message">
-					<span class="wootale-builder-preview__support-text"><?php echo esc_html( $settings['support']['support_text'] ); ?></span>
+				<div class="wootale-builder-preview__support-cta" data-preview-block="support-message">
+					<div class="wootale-builder-preview__support-icon" aria-hidden="true"><?php echo self::get_icon_svg( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+					<div class="wootale-builder-preview__support-copy">
+						<h4><?php esc_html_e( 'Need help?', 'wootale-order-tracking' ); ?></h4>
+						<span class="wootale-builder-preview__support-text"><?php echo esc_html( $settings['support']['support_text'] ); ?></span>
+					</div>
 					<span class="wootale-builder-preview__support-link"><?php echo esc_html( $settings['support']['support_link_text'] ); ?></span>
 				</div>
 			</div>

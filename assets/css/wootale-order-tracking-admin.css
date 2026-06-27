@@ -67,39 +67,50 @@
 
 .wootale-builder__layout {
 	display: grid;
+	grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+	align-items: start;
 	gap: 20px;
 }
 
 .wootale-builder__controls {
+	background: var(--builder-card);
+	border: 1px solid var(--builder-border);
+	border-radius: 22px;
+	box-shadow: var(--builder-shadow);
 	display: grid;
-	gap: 16px;
+	gap: 0;
+	overflow: hidden;
 	width: 100%;
 }
 
 .wootale-builder__tabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
+	background: #f8fbff;
+	border-bottom: 1px solid #edf2f8;
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 0;
+	padding: 10px;
 }
 
 .wootale-builder__tab {
-	background: #ffffff;
-	border: 1px solid var(--builder-border);
-	border-radius: 999px;
+	background: transparent;
+	border: 0;
+	border-radius: 10px;
 	color: var(--builder-text-soft);
 	cursor: pointer;
-	font-size: 13px;
+	font-size: 12px;
 	font-weight: 700;
-	padding: 10px 16px;
+	line-height: 1.25;
+	min-height: 42px;
+	padding: 9px 10px;
 	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wootale-builder__tab.is-active,
 .wootale-builder__tab:hover,
 .wootale-builder__tab:focus-visible {
-	background: #eef4ff;
-	border-color: #cfe0ff;
-	box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+	background: #ffffff;
+	box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
 	color: var(--builder-primary);
 	outline: none;
 }
@@ -110,16 +121,37 @@
 	gap: 16px;
 }
 
+.wootale-builder__tab-panels {
+	padding: 16px;
+}
+
 .wootale-builder__tab-panel[hidden] {
 	display: none !important;
 }
 
 .wootale-builder__preview {
+	display: grid;
+	gap: 12px;
 	min-width: 0;
+	position: sticky;
+	top: 32px;
 	width: 100%;
 }
 
-.wootale-builder__card,
+.wootale-builder__preview-head {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+}
+
+.wootale-builder__preview-head h2 {
+	color: var(--builder-text);
+	font-size: 18px;
+	font-weight: 800;
+	line-height: 1.2;
+	margin: 0;
+}
+
 .wootale-builder-preview {
 	background: var(--builder-card);
 	border: 1px solid var(--builder-border);
@@ -128,12 +160,15 @@
 }
 
 .wootale-builder__card {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
 	overflow: hidden;
 }
 
 .wootale-builder__card-head {
 	border-bottom: 1px solid #edf2f8;
-	padding: 18px 20px 16px;
+	padding: 2px 0 14px;
 }
 
 .wootale-builder__card-head h2 {
@@ -152,7 +187,7 @@
 .wootale-builder__card-body {
 	display: grid;
 	gap: 14px;
-	padding: 18px 20px 20px;
+	padding: 16px 0 0;
 }
 
 .wootale-builder__field,
@@ -225,7 +260,7 @@
 .wootale-builder__step-grid {
 	display: grid;
 	gap: 14px;
-	grid-template-columns: repeat(6, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .wootale-builder__step-row .wootale-builder__toggle {
@@ -289,9 +324,9 @@
 }
 
 .wootale-builder-preview__pill.is-success {
-	background: #eafaf0;
+	background: color-mix(in srgb, var(--preview-success, #16b364) 12%, #ffffff);
 	border-color: #ddf6e6;
-	color: var(--builder-success);
+	color: var(--preview-success, #16b364);
 }
 
 .wootale-builder-preview__cards {
@@ -351,7 +386,7 @@
 }
 
 .wootale-builder-preview__progress::before {
-	background: #d7e0ee;
+	background: linear-gradient(90deg, var(--preview-success, #16b364) 0%, var(--preview-primary, #2563eb) 35%, #d7e0ee 35%, #d7e0ee 100%);
 	content: "";
 	height: 3px;
 	left: 48px;
@@ -393,6 +428,10 @@
 	box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
+.wootale-builder-preview__step.is-current {
+	color: var(--preview-primary, #2563eb);
+}
+
 .wootale-builder-preview__content {
 	gap: 16px;
 }
@@ -410,18 +449,79 @@
 	font-size: 20px;
 }
 
-.wootale-builder-preview__support {
-	background: #edf4ff;
-	border-radius: 16px;
+.wootale-builder-preview__contact {
+	border-top: 1px solid #edf2f8;
 	display: grid;
 	gap: 6px;
-	padding: 14px 16px;
+	margin-top: 4px;
+	padding-top: 10px;
+}
+
+.wootale-builder-preview__contact span {
+	color: var(--builder-text-soft);
+	font-size: 12px;
+	line-height: 1.35;
+}
+
+.wootale-builder-preview__support-cta {
+	align-items: center;
+	background: linear-gradient(180deg, color-mix(in srgb, var(--preview-primary, #2563eb) 9%, #ffffff) 0%, #f8fbff 100%);
+	border: 1px solid #dce8fb;
+	border-radius: var(--preview-radius, 18px);
+	display: grid;
+	gap: 14px;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	padding: 16px;
+}
+
+.wootale-builder-preview__support-icon {
+	align-items: center;
+	background: #ffffff;
+	border: 1px solid #d7e4f6;
+	border-radius: 999px;
+	color: var(--preview-primary, #2563eb);
+	display: inline-flex;
+	height: 38px;
+	justify-content: center;
+	width: 38px;
+}
+
+.wootale-builder-preview__support-icon svg {
+	fill: none;
+	height: 18px;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+	width: 18px;
+}
+
+.wootale-builder-preview__support-copy {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.wootale-builder-preview__support-copy h4 {
+	color: var(--builder-text);
+	font-size: 14px;
+	margin: 0;
+}
+
+.wootale-builder-preview__support-text {
+	color: var(--builder-text-soft);
+	font-size: 12px;
+	line-height: 1.45;
 }
 
 .wootale-builder-preview__support-link {
-	color: var(--preview-primary, #2563eb);
+	background: var(--preview-primary, #2563eb);
+	border-radius: 999px;
+	color: #ffffff;
 	font-size: 12px;
-	font-weight: 700;
+	font-weight: 800;
+	padding: 9px 12px;
+	white-space: nowrap;
 }
 
 .wootale-builder-preview[data-icon-style="solid"] .wootale-builder-preview__mini-card::before {
@@ -443,25 +543,29 @@
 
 .wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__mini-card,
 .wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__panel,
-.wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__progress {
+.wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__progress,
+.wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__support-cta {
 	box-shadow: none;
 }
 
 .wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__mini-card,
 .wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__panel,
-.wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__progress {
+.wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__progress,
+.wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__support-cta {
 	box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
 }
 
 .wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__mini-card,
 .wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__panel,
-.wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__progress {
+.wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__progress,
+.wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__support-cta {
 	box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
 }
 
 .wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__mini-card,
 .wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__panel,
-.wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__progress {
+.wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__progress,
+.wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__support-cta {
 	box-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
 }
 
@@ -473,19 +577,71 @@
 	font-size: 0.94em;
 }
 
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__header h3 {
+	font-size: 26px;
+}
+
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__mini-card strong,
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__panel h4,
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__support-copy h4 {
+	font-size: 12px;
+}
+
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__mini-card span,
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__panel p,
+.wootale-builder-preview[data-font-size="small"] .wootale-builder-preview__support-text {
+	font-size: 11px;
+}
+
 .wootale-builder-preview[data-font-size="large"] {
 	font-size: 1.05em;
 }
 
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__header h3 {
+	font-size: 34px;
+}
+
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__mini-card strong,
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__panel h4,
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__support-copy h4 {
+	font-size: 15px;
+}
+
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__mini-card span,
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__panel p,
+.wootale-builder-preview[data-font-size="large"] .wootale-builder-preview__support-text {
+	font-size: 13px;
+}
+
 .wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__mini-card,
 .wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__panel,
-.wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__progress {
+.wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__progress,
+.wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__support-cta {
+	background: #ffffff;
 	border-radius: 14px;
+	box-shadow: none;
 }
 
 .wootale-builder-preview[data-layout-style="compact"] {
 	gap: 14px;
 	padding: 18px;
+}
+
+.wootale-builder-preview[data-layout-style="compact"] .wootale-builder-preview__mini-card,
+.wootale-builder-preview[data-layout-style="compact"] .wootale-builder-preview__panel,
+.wootale-builder-preview[data-layout-style="compact"] .wootale-builder-preview__support-cta {
+	min-height: auto;
+	padding: 12px;
+}
+
+@media (max-width: 1280px) {
+	.wootale-builder__layout {
+		grid-template-columns: 1fr;
+	}
+
+	.wootale-builder__preview {
+		position: static;
+	}
 }
 
 @media (max-width: 900px) {
@@ -521,6 +677,20 @@
 	.wootale-builder__step-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+
+	.wootale-builder__tabs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wootale-builder-preview__support-cta {
+		align-items: flex-start;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.wootale-builder-preview__support-link {
+		grid-column: 1 / -1;
+		text-align: center;
+	}
 }
 
 @media (max-width: 640px) {
@@ -539,10 +709,6 @@
 	.wootale-builder__tabs,
 	.wootale-builder__step-grid {
 		grid-template-columns: 1fr;
-	}
-
-	.wootale-builder__tabs {
-		display: grid;
 	}
 
 	.wootale-builder-preview__progress {
