@@ -1,0 +1,758 @@
+.wootale-order-tracking {
+	--wootale-bg: #f7faff;
+	--wootale-card: #ffffff;
+	--wootale-border: #e6edf5;
+	--wootale-border-strong: #d7e1ef;
+	--wootale-text: #101828;
+	--wootale-text-soft: #667085;
+	--wootale-text-faint: #94a3b8;
+	--wootale-blue: #2f6df6;
+	--wootale-blue-soft: #edf4ff;
+	--wootale-green: #16b364;
+	--wootale-green-soft: #eafcf2;
+	--wootale-violet: #6d4aff;
+	--wootale-violet-soft: #f1edff;
+	--wootale-amber: #f59e0b;
+	--wootale-amber-soft: #fff7e8;
+	--wootale-sky: #0ea5e9;
+	--wootale-sky-soft: #edf8ff;
+	--wootale-warning: #dc2626;
+	--wootale-warning-soft: #fef0f0;
+	--wootale-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+	color: var(--wootale-text);
+	margin: 2rem 0;
+	opacity: 0;
+	transform: translateY(16px);
+	transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.wootale-order-tracking.is-loaded {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.wootale-order-tracking *,
+.wootale-order-tracking *::before,
+.wootale-order-tracking *::after {
+	box-sizing: border-box;
+}
+
+.wootale-order-tracking svg {
+	display: block;
+	fill: none;
+	height: 1.2rem;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+	width: 1.2rem;
+}
+
+.wootale-order-tracking__shell {
+	background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+	border: 1px solid var(--wootale-border);
+	border-radius: 24px;
+	box-shadow: var(--wootale-shadow);
+	overflow: hidden;
+}
+
+.wootale-order-tracking__body {
+	padding: 1.15rem 1.35rem;
+}
+.wootale-order-tracking__hero,
+.wootale-order-tracking__hero-actions,
+.wootale-order-tracking__panel-head,
+.wootale-order-tracking__address-card,
+.wootale-order-tracking__line-item,
+.wootale-order-tracking__line-item-main,
+.wootale-order-tracking__line-item-side,
+.wootale-order-tracking__footer-note {
+	align-items: flex-start;
+	display: flex;
+}
+
+.wootale-order-tracking__hero,
+.wootale-order-tracking__panel-head,
+.wootale-order-tracking__line-item,
+.wootale-order-tracking__line-item-main {
+	justify-content: space-between;
+}
+
+.wootale-order-tracking__hero-actions,
+.wootale-order-tracking__line-item-main,
+.wootale-order-tracking__address-card,
+.wootale-order-tracking__footer-note {
+	gap: 0.8rem;
+}
+.wootale-order-tracking__hero > div:first-child,
+.wootale-order-tracking__line-item-main,
+.wootale-order-tracking__product-copy,
+.wootale-order-tracking__address-copy {
+	min-width: 0;
+}
+.wootale-order-tracking__title,
+.wootale-order-tracking__panel-head h3,
+.wootale-order-tracking__line-item h4 {
+	color: var(--wootale-text);
+	margin: 0;
+}
+.wootale-order-tracking__placed-on,
+.wootale-order-tracking__panel-head p,
+.wootale-order-tracking__step-time,
+.wootale-order-tracking__product-meta,
+.wootale-order-tracking__item-qty,
+.wootale-order-tracking__address-copy p,
+.wootale-order-tracking__footer-note p {
+	color: var(--wootale-text-soft);
+	margin: 0;
+}
+
+.wootale-order-tracking__icon-badge {
+	align-items: center;
+	border-radius: 16px;
+	color: var(--wootale-blue);
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 3.2rem;
+	justify-content: center;
+	width: 3.2rem;
+}
+
+.wootale-order-tracking__icon-badge.is-blue {
+	background: linear-gradient(180deg, #eef7ff 0%, #e5f0ff 100%);
+}
+
+.wootale-order-tracking__icon-badge.is-blue-soft {
+	background: var(--wootale-blue-soft);
+	color: var(--wootale-blue);
+}
+
+.wootale-order-tracking__icon-badge.is-violet {
+	background: var(--wootale-violet-soft);
+	color: var(--wootale-violet);
+}
+
+.wootale-order-tracking__icon-badge.is-amber {
+	background: var(--wootale-amber-soft);
+	color: var(--wootale-amber);
+}
+
+.wootale-order-tracking__icon-badge.is-sky {
+	background: var(--wootale-sky-soft);
+	color: var(--wootale-sky);
+}
+
+.wootale-order-tracking__status-pill {
+	align-items: center;
+	background: var(--wootale-green-soft);
+	border-radius: 999px;
+	color: var(--wootale-green);
+	display: inline-flex;
+	font-size: 0.86rem;
+	font-weight: 700;
+	gap: 0.5rem;
+	padding: 0.72rem 1.1rem;
+	text-align: center;
+}
+
+.wootale-order-tracking__status-pill-icon {
+	display: inline-flex;
+}
+
+.wootale-order-tracking__status-pill-icon svg {
+	height: 0.95rem;
+	width: 0.95rem;
+}
+
+.wootale-order-tracking__hero {
+	gap: 0.85rem;
+}
+
+.wootale-order-tracking__title {
+	font-size: clamp(1.95rem, 3vw, 2.55rem);
+	font-weight: 800;
+	line-height: 1.08;
+}
+
+.wootale-order-tracking__placed-on {
+	font-size: 0.95rem;
+	margin-top: 0.45rem;
+}
+
+.wootale-order-tracking__button {
+	align-items: center;
+	background: #ffffff;
+	border: 1px solid #d6e1f0;
+	border-radius: 999px;
+	color: var(--wootale-text);
+	display: inline-flex;
+	font-size: 0.92rem;
+	font-weight: 600;
+	gap: 0.55rem;
+	justify-content: center;
+	padding: 0.7rem 1rem;
+	text-decoration: none;
+	transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+	white-space: nowrap;
+}
+
+.wootale-order-tracking__button:hover,
+.wootale-order-tracking__button:focus-visible {
+	border-color: #c5d3e6;
+	box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+	outline: none;
+	transform: translateY(-1px);
+}
+
+.wootale-order-tracking__button svg {
+	height: 0.95rem;
+	width: 0.95rem;
+}
+
+.wootale-order-tracking__details-grid {
+	display: grid;
+	gap: 0.8rem;
+}
+
+.wootale-order-tracking__details-grid {
+	align-items: stretch;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	margin-top: 1rem;
+}
+
+.wootale-order-tracking__details-grid > .wootale-order-tracking__panel {
+	height: 100%;
+}
+
+.wootale-order-tracking__panel {
+	background: var(--wootale-card);
+	border: 1px solid var(--wootale-border);
+	border-radius: 18px;
+}
+
+.wootale-order-tracking__panel {
+	display: flex;
+	flex-direction: column;
+	padding: 0.95rem 1rem;
+}
+
+.wootale-order-tracking__panel + .wootale-order-tracking__panel,
+.wootale-order-tracking__details-grid,
+.wootale-order-tracking__footer-note {
+	/* margin-top: 0.8rem; */
+}
+
+.wootale-order-tracking__panel-head {
+	gap: 0.65rem;
+	margin-bottom: 0.75rem;
+}
+
+.wootale-order-tracking__panel-head h3 {
+	font-size: 0.98rem;
+	font-weight: 700;
+}
+
+.wootale-order-tracking__panel-head p {
+	font-size: 0.86rem;
+	overflow-wrap: anywhere;
+}
+
+.wootale-order-tracking__panel-head strong {
+	color: var(--wootale-blue);
+}
+
+.wootale-order-tracking__tracker-wrap {
+	overflow-x: auto;
+	padding-bottom: 0.1rem;
+	scrollbar-width: thin;
+	width: 100%;
+}
+
+.wootale-order-tracking__tracker {
+	display: flex;
+	justify-content: center;
+	list-style: none;
+	margin: 0 auto;
+	min-width: 700px;
+	padding: 0.55rem 0 0;
+	width: 100%;
+}
+
+.wootale-order-tracking__step {
+	flex: 1 1 0;
+	min-width: 0;
+	position: relative;
+	text-align: center;
+}
+
+.wootale-order-tracking__step::before {
+	background: #cfd8e6;
+	content: "";
+	height: 3px;
+	left: -50%;
+	position: absolute;
+	top: 0.85rem;
+	width: 100%;
+}
+
+.wootale-order-tracking__step:first-child::before {
+	content: none;
+}
+
+.wootale-order-tracking__step.is-complete::before,
+.wootale-order-tracking__step.is-current::before {
+	background: linear-gradient(90deg, #18b368 0%, #2f6df6 100%);
+}
+
+.wootale-order-tracking__step-marker {
+	align-items: center;
+	background: #ffffff;
+	border: 2px solid #bac7da;
+	border-radius: 999px;
+	display: inline-flex;
+	height: 1.55rem;
+	justify-content: center;
+	position: relative;
+	width: 1.55rem;
+	z-index: 2;
+}
+
+.wootale-order-tracking__step-check {
+	border-bottom: 2px solid transparent;
+	border-right: 2px solid transparent;
+	display: block;
+	height: 0.42rem;
+	transform: rotate(45deg);
+	width: 0.24rem;
+}
+
+.wootale-order-tracking__step.is-complete .wootale-order-tracking__step-marker {
+	background: var(--wootale-green);
+	border-color: var(--wootale-green);
+	box-shadow: 0 10px 18px rgba(22, 179, 100, 0.2);
+}
+
+.wootale-order-tracking__step.is-complete .wootale-order-tracking__step-check {
+	border-bottom-color: #ffffff;
+	border-right-color: #ffffff;
+}
+
+.wootale-order-tracking__step.is-current .wootale-order-tracking__step-marker {
+	border-color: var(--wootale-blue);
+	box-shadow: 0 0 0 4px rgba(47, 109, 246, 0.12);
+}
+
+.wootale-order-tracking__step.is-current .wootale-order-tracking__step-marker::after {
+	background: var(--wootale-blue);
+	border-radius: 999px;
+	content: "";
+	height: 0.46rem;
+	width: 0.46rem;
+	position: relative;
+	left: -2px;
+}
+
+.wootale-order-tracking__step-content {
+	display: block;
+	margin-top: 0.62rem;
+	padding: 0 0.15rem;
+}
+
+.wootale-order-tracking__step-label {
+	color: #111827;
+	display: block;
+	font-size: 0.84rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.wootale-order-tracking__step-time {
+	display: block;
+	font-size: 0.78rem;
+	margin-top: 0.25rem;
+	overflow-wrap: anywhere;
+}
+
+.wootale-order-tracking__step.is-current .wootale-order-tracking__step-label {
+	color: var(--wootale-blue);
+}
+
+.wootale-order-tracking__count-pill {
+	background: var(--wootale-blue-soft);
+	border-radius: 999px;
+	color: var(--wootale-blue);
+	font-size: 0.78rem;
+	font-weight: 700;
+	padding: 0.38rem 0.65rem;
+}
+
+.wootale-order-tracking__items-list {
+	border-top: 1px solid var(--wootale-border);
+	margin-top: 0.1rem;
+}
+
+.wootale-order-tracking__line-item {
+	border-bottom: 1px solid var(--wootale-border);
+	gap: 0.8rem;
+	padding: 0.8rem 0;
+}
+
+.wootale-order-tracking__product-thumb {
+	align-items: center;
+	background: #f5f7fb;
+	border-radius: 14px;
+	display: inline-flex;
+	flex: 0 0 auto;
+	height: 5rem;
+	justify-content: center;
+	overflow: hidden;
+	width: 5rem;
+}
+
+.wootale-order-tracking__product-thumb img {
+	display: block;
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
+}
+
+.wootale-order-tracking__product-copy h4 {
+	font-size: 0.96rem;
+	font-weight: 700;
+	margin-bottom: 0.22rem;
+}
+
+.wootale-order-tracking__product-meta p,
+.wootale-order-tracking__product-meta span,
+.wootale-order-tracking__product-meta strong {
+	color: var(--wootale-text-soft);
+	font-size: 0.84rem;
+	font-weight: 500;
+}
+
+.wootale-order-tracking__product-meta p {
+	margin: 0.08rem 0;
+}
+
+.wootale-order-tracking__line-item-side {
+	align-items: flex-end;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 0.35rem;
+	text-align: right;
+}
+
+.wootale-order-tracking__line-total {
+	font-size: 0.98rem;
+	font-weight: 800;
+}
+
+.wootale-order-tracking__totals {
+	margin-top: auto;
+	padding-top: 0.7rem;
+}
+
+.wootale-order-tracking__total-row {
+	align-items: center;
+	display: flex;
+	font-size: 0.88rem;
+	gap: 1rem;
+	justify-content: space-between;
+	padding: 0.28rem 0;
+}
+
+.wootale-order-tracking__total-row.is-grand {
+	background: linear-gradient(180deg, #f3f7ff 0%, #eef4ff 100%);
+	border-radius: 12px;
+	color: var(--wootale-blue);
+	font-size: 0.98rem;
+	font-weight: 800;
+	margin-top: 0.55rem;
+	padding: 0.8rem 0.9rem;
+}
+
+.wootale-order-tracking__address-card {
+	align-items: flex-start;
+	gap: 0.8rem;
+	padding-top: 0.05rem;
+}
+
+.wootale-order-tracking__address-card .wootale-order-tracking__icon-badge {
+	border-radius: 999px;
+	height: 3rem;
+	width: 3rem;
+}
+
+.wootale-order-tracking__address-copy p {
+	font-size: 0.86rem;
+	line-height: 1.45;
+}
+
+.wootale-order-tracking__address-copy p + p {
+	margin-top: 0.12rem;
+}
+
+.wootale-order-tracking__contact-block {
+	align-items: flex-start;
+	border-top: 1px solid var(--wootale-border);
+	display: flex;
+	gap: 0.8rem;
+	margin-top: 0.65rem;
+	padding-top: 0.65rem;
+}
+
+.wootale-order-tracking__contact-block .wootale-order-tracking__icon-badge {
+	border-radius: 999px;
+	height: 3rem;
+	width: 3rem;
+}
+
+.wootale-order-tracking__contact-copy {
+	min-width: 0;
+}
+
+.wootale-order-tracking__contact-block h4 {
+	color: var(--wootale-text);
+	font-size: 0.9rem;
+	font-weight: 700;
+	margin: 0 0 0.45rem;
+}
+
+.wootale-order-tracking__contact-block p {
+	color: var(--wootale-text-soft);
+	font-size: 0.86rem;
+	line-height: 1.45;
+	margin: 0;
+}
+
+.wootale-order-tracking__contact-block p + p {
+	margin-top: 0.18rem;
+}
+
+.wootale-order-tracking__contact-block p strong {
+	color: var(--wootale-text);
+	font-weight: 700;
+}
+
+.wootale-order-tracking__footer-note {
+	background: linear-gradient(180deg, #eef5ff 0%, #eaf2ff 100%);
+	border-radius: 14px;
+	padding: 0.8rem 0.95rem;
+	margin-top: 1rem;
+}
+
+.wootale-order-tracking__footer-note-icon {
+	color: var(--wootale-blue);
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+.wootale-order-tracking__footer-note p {
+	font-size: 0.84rem;
+	overflow-wrap: anywhere;
+}
+
+.wootale-order-tracking.is-warning .wootale-order-tracking__status-pill {
+	background: var(--wootale-warning-soft);
+	color: var(--wootale-warning);
+}
+
+.wootale-order-tracking.is-warning .wootale-order-tracking__step.is-current .wootale-order-tracking__step-label {
+	color: var(--wootale-warning);
+}
+
+.wootale-order-tracking.is-warning .wootale-order-tracking__step.is-current .wootale-order-tracking__step-marker {
+	border-color: var(--wootale-warning);
+	box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+.wootale-order-tracking.is-warning .wootale-order-tracking__step.is-current .wootale-order-tracking__step-marker::after {
+	background: var(--wootale-warning);
+}
+
+@media (max-width: 1100px) {
+	.wootale-order-tracking__details-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 920px) {
+	.wootale-order-tracking__hero,
+	.wootale-order-tracking__panel-head {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.wootale-order-tracking__status-pill,
+	.wootale-order-tracking__hero-actions,
+	.wootale-order-tracking__hero-actions .wootale-order-tracking__button {
+		width: 100%;
+	}
+
+	.wootale-order-tracking__tracker {
+		min-width: 0;
+	}
+
+	.wootale-order-tracking__step-content {
+		padding: 0 0.15rem;
+	}
+
+	.wootale-order-tracking__step-label {
+		font-size: 0.88rem;
+	}
+
+	.wootale-order-tracking__step-time {
+		font-size: 0.82rem;
+	}
+}
+
+@media (max-width: 782px) {
+	.wootale-order-tracking__body {
+		padding: 1rem;
+	}
+
+	.wootale-order-tracking__hero,
+	.wootale-order-tracking__panel-head,
+	.wootale-order-tracking__line-item {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.wootale-order-tracking__hero-actions {
+		width: 100%;
+	}
+
+	.wootale-order-tracking__button {
+		justify-content: center;
+		width: 100%;
+	}
+
+	.wootale-order-tracking__details-grid > .wootale-order-tracking__panel {
+		height: auto;
+	}
+
+	.wootale-order-tracking__panel-head p {
+		text-align: left;
+	}
+}
+
+@media (max-width: 640px) {
+	.wootale-order-tracking__shell {
+		border-radius: 18px;
+	}
+
+	.wootale-order-tracking__icon-badge {
+		height: 3rem;
+		width: 3rem;
+	}
+
+	.wootale-order-tracking__placed-on {
+		font-size: 0.84rem;
+	}
+
+	.wootale-order-tracking__title {
+		font-size: 1.7rem;
+	}
+
+	.wootale-order-tracking__tracker {
+		display: grid;
+		gap: 0.85rem;
+		min-width: 0;
+		padding-top: 0.2rem;
+	}
+
+	.wootale-order-tracking__step {
+		align-items: flex-start;
+		display: grid;
+		gap: 0.7rem;
+		grid-template-columns: 1.55rem minmax(0, 1fr);
+		text-align: left;
+	}
+
+	.wootale-order-tracking__step::before {
+		height: calc(100% + 0.9rem);
+		left: 0.72rem;
+		top: 1.45rem;
+		width: 3px;
+	}
+
+	.wootale-order-tracking__step:last-child::before {
+		height: 0;
+	}
+
+	.wootale-order-tracking__step-content {
+		margin-top: 0;
+		padding: 0.1rem 0 0;
+	}
+
+	.wootale-order-tracking__line-item-main,
+	.wootale-order-tracking__line-item {
+		width: 100%;
+	}
+
+	.wootale-order-tracking__line-item-main {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.wootale-order-tracking__line-item-side {
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.wootale-order-tracking__product-thumb {
+		height: 4.3rem;
+		width: 4.3rem;
+	}
+
+	.wootale-order-tracking__total-row,
+	.wootale-order-tracking__total-row.is-grand {
+		font-size: 0.9rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.wootale-order-tracking {
+		margin: 1rem 0;
+	}
+
+	.wootale-order-tracking__body,
+	.wootale-order-tracking__panel {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+
+	.wootale-order-tracking__status-pill {
+		font-size: 0.82rem;
+		padding: 0.72rem 0.9rem;
+	}
+
+	.wootale-order-tracking__button {
+		font-size: 0.84rem;
+		padding: 0.72rem 0.9rem;
+		white-space: normal;
+	}
+
+	.wootale-order-tracking__title {
+		font-size: 1.5rem;
+	}
+
+	.wootale-order-tracking__step {
+		grid-template-columns: 1.55rem minmax(0, 1fr);
+	}
+
+	.wootale-order-tracking__step-marker {
+		height: 1.55rem;
+		width: 1.55rem;
+	}
+
+	.wootale-order-tracking__step::before {
+		left: 0.72rem;
+	}
+
+	.wootale-order-tracking__total-row,
+	.wootale-order-tracking__total-row.is-grand {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}
