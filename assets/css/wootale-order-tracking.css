@@ -18,6 +18,7 @@
 	--wootale-sky-soft: #edf8ff;
 	--wootale-warning: #dc2626;
 	--wootale-warning-soft: #fef0f0;
+	--wootale-radius: 18px;
 	--wootale-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
 	color: var(--wootale-text);
 	margin: 2rem 0;
@@ -51,7 +52,7 @@
 .wootale-order-tracking__shell {
 	background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
 	border: 1px solid var(--wootale-border);
-	border-radius: 24px;
+	border-radius: calc(var(--wootale-radius) + 6px);
 	box-shadow: var(--wootale-shadow);
 	overflow: hidden;
 }
@@ -209,6 +210,48 @@
 	width: 0.95rem;
 }
 
+.wootale-order-tracking__info-grid {
+	display: grid;
+	gap: 0.8rem;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-top: 1rem;
+}
+
+.wootale-order-tracking__info-card {
+	align-items: center;
+	background: var(--wootale-card);
+	border: 1px solid var(--wootale-border);
+	border-radius: var(--wootale-radius);
+	display: flex;
+	gap: 0.8rem;
+	min-width: 0;
+	padding: 0.95rem 1rem;
+}
+
+.wootale-order-tracking__info-copy {
+	display: grid;
+	gap: 0.18rem;
+	min-width: 0;
+}
+
+.wootale-order-tracking__info-label,
+.wootale-order-tracking__info-copy span {
+	color: var(--wootale-text-soft);
+	font-size: 0.82rem;
+	line-height: 1.4;
+}
+
+.wootale-order-tracking__info-copy strong {
+	color: var(--wootale-text);
+	font-size: 0.98rem;
+	line-height: 1.35;
+}
+
+.wootale-order-tracking__info-accent {
+	color: var(--wootale-green);
+	font-weight: 600;
+}
+
 .wootale-order-tracking__details-grid {
 	display: grid;
 	gap: 0.8rem;
@@ -227,7 +270,7 @@
 .wootale-order-tracking__panel {
 	background: var(--wootale-card);
 	border: 1px solid var(--wootale-border);
-	border-radius: 18px;
+	border-radius: var(--wootale-radius);
 }
 
 .wootale-order-tracking__panel {
@@ -492,6 +535,17 @@
 	margin-top: 0.12rem;
 }
 
+.wootale-order-tracking__note-panel {
+	margin-top: 0.9rem;
+}
+
+.wootale-order-tracking__note-copy {
+	color: var(--wootale-text-soft);
+	font-size: 0.88rem;
+	line-height: 1.55;
+	margin: 0;
+}
+
 .wootale-order-tracking__contact-block {
 	align-items: flex-start;
 	border-top: 1px solid var(--wootale-border);
@@ -552,6 +606,79 @@
 	overflow-wrap: anywhere;
 }
 
+.wootale-order-tracking__footer-note-copy {
+	display: grid;
+	gap: 0.35rem;
+}
+
+.wootale-order-tracking__footer-note-copy a {
+	color: var(--wootale-blue);
+	font-size: 0.84rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.wootale-order-tracking__footer-note-copy a:hover,
+.wootale-order-tracking__footer-note-copy a:focus-visible {
+	text-decoration: underline;
+}
+
+.wootale-order-tracking[data-icon-style="none"] .wootale-order-tracking__info-grid .wootale-order-tracking__icon-badge {
+	display: none;
+}
+
+.wootale-order-tracking[data-icon-style="outline"] .wootale-order-tracking__info-grid .wootale-order-tracking__icon-badge {
+	background: #ffffff;
+	border: 1px solid var(--wootale-border);
+}
+
+.wootale-order-tracking.is-layout-minimal .wootale-order-tracking__shell,
+.wootale-order-tracking.is-layout-minimal .wootale-order-tracking__panel,
+.wootale-order-tracking.is-layout-minimal .wootale-order-tracking__info-card {
+	box-shadow: none;
+}
+
+.wootale-order-tracking.is-layout-compact .wootale-order-tracking__body {
+	padding: 1rem;
+}
+
+.wootale-order-tracking.is-layout-compact .wootale-order-tracking__panel,
+.wootale-order-tracking.is-layout-compact .wootale-order-tracking__info-card {
+	padding: 0.85rem 0.9rem;
+}
+
+.wootale-order-tracking.is-shadow-none .wootale-order-tracking__shell,
+.wootale-order-tracking.is-shadow-none .wootale-order-tracking__panel,
+.wootale-order-tracking.is-shadow-none .wootale-order-tracking__info-card {
+	box-shadow: none;
+}
+
+.wootale-order-tracking.is-shadow-soft .wootale-order-tracking__shell,
+.wootale-order-tracking.is-shadow-soft .wootale-order-tracking__panel,
+.wootale-order-tracking.is-shadow-soft .wootale-order-tracking__info-card {
+	box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+}
+
+.wootale-order-tracking.is-shadow-medium .wootale-order-tracking__shell,
+.wootale-order-tracking.is-shadow-medium .wootale-order-tracking__panel,
+.wootale-order-tracking.is-shadow-medium .wootale-order-tracking__info-card {
+	box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}
+
+.wootale-order-tracking.is-shadow-strong .wootale-order-tracking__shell,
+.wootale-order-tracking.is-shadow-strong .wootale-order-tracking__panel,
+.wootale-order-tracking.is-shadow-strong .wootale-order-tracking__info-card {
+	box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14);
+}
+
+.wootale-order-tracking.is-font-small {
+	font-size: 0.94em;
+}
+
+.wootale-order-tracking.is-font-large {
+	font-size: 1.04em;
+}
+
 .wootale-order-tracking.is-warning .wootale-order-tracking__status-pill {
 	background: var(--wootale-warning-soft);
 	color: var(--wootale-warning);
@@ -571,8 +698,9 @@
 }
 
 @media (max-width: 1100px) {
+	.wootale-order-tracking__info-grid,
 	.wootale-order-tracking__details-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: 1fr 1fr;
 	}
 }
 
@@ -591,6 +719,11 @@
 
 	.wootale-order-tracking__tracker {
 		min-width: 0;
+	}
+
+	.wootale-order-tracking__info-grid,
+	.wootale-order-tracking__details-grid {
+		grid-template-columns: 1fr;
 	}
 
 	.wootale-order-tracking__step-content {
@@ -644,6 +777,10 @@
 	.wootale-order-tracking__icon-badge {
 		height: 3rem;
 		width: 3rem;
+	}
+
+	.wootale-order-tracking__info-card {
+		align-items: flex-start;
 	}
 
 	.wootale-order-tracking__placed-on {

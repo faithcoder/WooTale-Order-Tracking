@@ -1,0 +1,555 @@
+.wootale-builder {
+	--builder-bg: #f5f7fb;
+	--builder-card: #ffffff;
+	--builder-border: #dbe3ef;
+	--builder-text: #172033;
+	--builder-text-soft: #66758f;
+	--builder-primary: #2563eb;
+	--builder-success: #16b364;
+	--builder-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+	margin: 24px 24px 0 4px;
+}
+
+.wootale-builder *,
+.wootale-builder *::before,
+.wootale-builder *::after {
+	box-sizing: border-box;
+}
+
+.wootale-builder__form {
+	display: grid;
+	gap: 20px;
+}
+
+.wootale-builder__header,
+.wootale-builder__header-actions,
+.wootale-builder__layout,
+.wootale-builder-preview__header,
+.wootale-builder-preview__actions,
+.wootale-builder-preview__content,
+.wootale-builder-preview__progress,
+.wootale-builder__range {
+	display: flex;
+}
+
+.wootale-builder__header,
+.wootale-builder-preview__header {
+	align-items: center;
+	justify-content: space-between;
+}
+
+.wootale-builder__header {
+	background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+	border: 1px solid var(--builder-border);
+	border-radius: 24px;
+	box-shadow: var(--builder-shadow);
+	padding: 24px 28px;
+}
+
+.wootale-builder__header h1 {
+	color: var(--builder-text);
+	font-size: 28px;
+	line-height: 1.1;
+	margin: 0 0 8px;
+}
+
+.wootale-builder__header p {
+	color: var(--builder-text-soft);
+	font-size: 15px;
+	margin: 0;
+	max-width: 720px;
+}
+
+.wootale-builder__header-actions {
+	align-items: center;
+	gap: 12px;
+}
+
+.wootale-builder__layout {
+	display: grid;
+	gap: 20px;
+}
+
+.wootale-builder__controls {
+	display: grid;
+	gap: 16px;
+	width: 100%;
+}
+
+.wootale-builder__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.wootale-builder__tab {
+	background: #ffffff;
+	border: 1px solid var(--builder-border);
+	border-radius: 999px;
+	color: var(--builder-text-soft);
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 700;
+	padding: 10px 16px;
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wootale-builder__tab.is-active,
+.wootale-builder__tab:hover,
+.wootale-builder__tab:focus-visible {
+	background: #eef4ff;
+	border-color: #cfe0ff;
+	box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+	color: var(--builder-primary);
+	outline: none;
+}
+
+.wootale-builder__tab-panels,
+.wootale-builder__tab-panel {
+	display: grid;
+	gap: 16px;
+}
+
+.wootale-builder__tab-panel[hidden] {
+	display: none !important;
+}
+
+.wootale-builder__preview {
+	min-width: 0;
+	width: 100%;
+}
+
+.wootale-builder__card,
+.wootale-builder-preview {
+	background: var(--builder-card);
+	border: 1px solid var(--builder-border);
+	border-radius: 22px;
+	box-shadow: var(--builder-shadow);
+}
+
+.wootale-builder__card {
+	overflow: hidden;
+}
+
+.wootale-builder__card-head {
+	border-bottom: 1px solid #edf2f8;
+	padding: 18px 20px 16px;
+}
+
+.wootale-builder__card-head h2 {
+	color: var(--builder-text);
+	font-size: 18px;
+	margin: 0 0 6px;
+}
+
+.wootale-builder__card-head p {
+	color: var(--builder-text-soft);
+	font-size: 13px;
+	line-height: 1.45;
+	margin: 0;
+}
+
+.wootale-builder__card-body {
+	display: grid;
+	gap: 14px;
+	padding: 18px 20px 20px;
+}
+
+.wootale-builder__field,
+.wootale-builder__toggle {
+	display: grid;
+	gap: 8px;
+}
+
+.wootale-builder__field span,
+.wootale-builder__toggle span {
+	color: var(--builder-text);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.wootale-builder__field input[type="text"],
+.wootale-builder__field input[type="url"],
+.wootale-builder__field textarea,
+.wootale-builder__field select {
+	border: 1px solid #d8e1ee;
+	border-radius: 14px;
+	box-shadow: none;
+	color: var(--builder-text);
+	font-size: 13px;
+	min-height: 42px;
+	padding: 10px 12px;
+	width: 100%;
+}
+
+.wootale-builder__field textarea {
+	min-height: 86px;
+	resize: vertical;
+}
+
+.wootale-builder__field--inline {
+	align-items: center;
+	grid-template-columns: 1fr auto;
+}
+
+.wootale-builder__field input[type="color"] {
+	background: transparent;
+	border: 0;
+	height: 42px;
+	padding: 0;
+	width: 56px;
+}
+
+.wootale-builder__toggle {
+	align-items: center;
+	gap: 10px;
+	grid-template-columns: 18px 1fr;
+}
+
+.wootale-builder__toggle input[type="checkbox"] {
+	border-radius: 5px;
+	height: 18px;
+	margin: 0;
+	width: 18px;
+}
+
+.wootale-builder__step-group {
+	border: 1px solid #edf2f8;
+	border-radius: 16px;
+	display: grid;
+	gap: 12px;
+	min-width: 0;
+	padding: 14px;
+}
+
+.wootale-builder__step-grid {
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.wootale-builder__step-row .wootale-builder__toggle {
+	grid-template-columns: 18px 1fr;
+}
+
+.wootale-builder__range {
+	align-items: center;
+	gap: 12px;
+}
+
+.wootale-builder__range input[type="range"] {
+	flex: 1 1 auto;
+}
+
+.wootale-builder__range output {
+	color: var(--builder-primary);
+	font-size: 12px;
+	font-weight: 700;
+	min-width: 42px;
+}
+
+.wootale-builder__preview-btn.button {
+	padding-inline: 16px;
+}
+
+.wootale-builder-preview {
+	display: grid;
+	gap: 18px;
+	padding: 22px;
+}
+
+.wootale-builder-preview__header h3 {
+	color: var(--builder-text);
+	font-size: 30px;
+	line-height: 1.05;
+	margin: 0 0 8px;
+}
+
+.wootale-builder-preview__header p {
+	color: var(--builder-text-soft);
+	font-size: 14px;
+	margin: 0;
+}
+
+.wootale-builder-preview__actions {
+	align-items: center;
+	gap: 10px;
+}
+
+.wootale-builder-preview__pill {
+	align-items: center;
+	border: 1px solid #d6e1f0;
+	border-radius: 999px;
+	color: var(--builder-text);
+	display: inline-flex;
+	font-size: 13px;
+	font-weight: 700;
+	gap: 8px;
+	padding: 11px 16px;
+}
+
+.wootale-builder-preview__pill.is-success {
+	background: #eafaf0;
+	border-color: #ddf6e6;
+	color: var(--builder-success);
+}
+
+.wootale-builder-preview__cards {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wootale-builder-preview__mini-card,
+.wootale-builder-preview__panel {
+	background: #fff;
+	border: 1px solid #e5edf7;
+	border-radius: var(--preview-radius, 18px);
+}
+
+.wootale-builder-preview__mini-card {
+	display: grid;
+	gap: 8px;
+	min-height: 84px;
+	padding: 14px;
+	position: relative;
+}
+
+.wootale-builder-preview__mini-card::before {
+	background: #eef4ff;
+	border-radius: 999px;
+	content: "";
+	display: block;
+	height: 28px;
+	margin-bottom: 2px;
+	width: 28px;
+}
+
+.wootale-builder-preview__mini-card strong,
+.wootale-builder-preview__panel h4 {
+	color: var(--builder-text);
+	font-size: 13px;
+	margin: 0;
+}
+
+.wootale-builder-preview__mini-card span,
+.wootale-builder-preview__panel p,
+.wootale-builder-preview__support {
+	color: var(--builder-text-soft);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.wootale-builder-preview__progress {
+	align-items: flex-start;
+	border: 1px solid #e5edf7;
+	border-radius: var(--preview-radius, 18px);
+	gap: 0;
+	justify-content: space-between;
+	padding: 20px 16px;
+	position: relative;
+}
+
+.wootale-builder-preview__progress::before {
+	background: #d7e0ee;
+	content: "";
+	height: 3px;
+	left: 48px;
+	position: absolute;
+	right: 48px;
+	top: 30px;
+}
+
+.wootale-builder-preview__step {
+	align-items: center;
+	color: var(--builder-text);
+	display: grid;
+	font-size: 12px;
+	font-weight: 700;
+	gap: 10px;
+	justify-items: center;
+	position: relative;
+	text-align: center;
+	width: 100%;
+	z-index: 1;
+}
+
+.wootale-builder-preview__step-dot {
+	background: #fff;
+	border: 2px solid #b7c4d8;
+	border-radius: 999px;
+	display: block;
+	height: 20px;
+	width: 20px;
+}
+
+.wootale-builder-preview__step.is-complete .wootale-builder-preview__step-dot {
+	background: var(--preview-success, #16b364);
+	border-color: var(--preview-success, #16b364);
+}
+
+.wootale-builder-preview__step.is-current .wootale-builder-preview__step-dot {
+	border-color: var(--preview-primary, #2563eb);
+	box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.wootale-builder-preview__content {
+	gap: 16px;
+}
+
+.wootale-builder-preview__panel {
+	display: grid;
+	flex: 1 1 0;
+	gap: 10px;
+	min-height: 170px;
+	padding: 16px;
+}
+
+.wootale-builder-preview__panel strong {
+	color: var(--preview-primary, #2563eb);
+	font-size: 20px;
+}
+
+.wootale-builder-preview__support {
+	background: #edf4ff;
+	border-radius: 16px;
+	display: grid;
+	gap: 6px;
+	padding: 14px 16px;
+}
+
+.wootale-builder-preview__support-link {
+	color: var(--preview-primary, #2563eb);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.wootale-builder-preview[data-icon-style="solid"] .wootale-builder-preview__mini-card::before {
+	background: linear-gradient(180deg, #eef4ff 0%, #dde8ff 100%);
+}
+
+.wootale-builder-preview[data-icon-style="outline"] .wootale-builder-preview__mini-card::before {
+	background: #ffffff;
+	border: 1px solid #d7e0ee;
+}
+
+.wootale-builder-preview[data-icon-style="none"] .wootale-builder-preview__mini-card::before {
+	display: none;
+}
+
+.wootale-builder-preview[data-card-shadow="none"] {
+	box-shadow: none;
+}
+
+.wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__mini-card,
+.wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__panel,
+.wootale-builder-preview[data-card-shadow="none"] .wootale-builder-preview__progress {
+	box-shadow: none;
+}
+
+.wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__mini-card,
+.wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__panel,
+.wootale-builder-preview[data-card-shadow="soft"] .wootale-builder-preview__progress {
+	box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__mini-card,
+.wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__panel,
+.wootale-builder-preview[data-card-shadow="medium"] .wootale-builder-preview__progress {
+	box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+.wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__mini-card,
+.wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__panel,
+.wootale-builder-preview[data-card-shadow="strong"] .wootale-builder-preview__progress {
+	box-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
+}
+
+.wootale-builder-preview.is-disabled {
+	opacity: 0.55;
+}
+
+.wootale-builder-preview[data-font-size="small"] {
+	font-size: 0.94em;
+}
+
+.wootale-builder-preview[data-font-size="large"] {
+	font-size: 1.05em;
+}
+
+.wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__mini-card,
+.wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__panel,
+.wootale-builder-preview[data-layout-style="minimal"] .wootale-builder-preview__progress {
+	border-radius: 14px;
+}
+
+.wootale-builder-preview[data-layout-style="compact"] {
+	gap: 14px;
+	padding: 18px;
+}
+
+@media (max-width: 900px) {
+	.wootale-builder {
+		margin-right: 12px;
+	}
+
+	.wootale-builder__header,
+	.wootale-builder-preview__header,
+	.wootale-builder-preview__content {
+		flex-direction: column;
+	}
+
+	.wootale-builder__header {
+		align-items: flex-start;
+	}
+
+	.wootale-builder__header-actions,
+	.wootale-builder-preview__actions {
+		width: 100%;
+	}
+
+	.wootale-builder__header-actions .button,
+	.wootale-builder-preview__pill {
+		justify-content: center;
+		width: 100%;
+	}
+
+	.wootale-builder-preview__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wootale-builder__step-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.wootale-builder__header,
+	.wootale-builder-preview,
+	.wootale-builder__card-head,
+	.wootale-builder__card-body {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	.wootale-builder-preview__cards {
+		grid-template-columns: 1fr;
+	}
+
+	.wootale-builder__tabs,
+	.wootale-builder__step-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.wootale-builder__tabs {
+		display: grid;
+	}
+
+	.wootale-builder-preview__progress {
+		flex-direction: column;
+	}
+
+	.wootale-builder-preview__progress::before {
+		display: none;
+	}
+}

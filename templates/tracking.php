@@ -25,13 +25,24 @@ $billing_phone      = $order->get_billing_phone();
 $shipping_address   = $order->get_formatted_shipping_address();
 $items              = $order->get_items();
 $items_count        = $order->get_item_count();
+$plugin_settings    = WooTale_Order_Tracking::get_settings();
 $tracking_id        = WooTale_Order_Tracking::get_tracking_id( $order );
 $download_url       = WooTale_Order_Tracking::get_invoice_download_url( $order );
+$customer_note      = $order->get_customer_note();
 $created_date       = $order->get_date_created();
 $created_label      = $created_date ? wc_format_datetime( $created_date ) : '';
 $created_date_short = $created_date ? wp_date( get_option( 'date_format' ), $created_date->getTimestamp() ) : '';
 $created_time_short = $created_date ? wp_date( get_option( 'time_format' ), $created_date->getTimestamp() ) : '';
 $header_classes     = array( 'wootale-order-tracking' );
+$layout_style       = ! empty( $plugin_settings['design']['layout_style'] ) ? sanitize_html_class( $plugin_settings['design']['layout_style'] ) : 'modern-card';
+$font_size          = ! empty( $plugin_settings['design']['font_size'] ) ? sanitize_html_class( $plugin_settings['design']['font_size'] ) : 'medium';
+$icon_style         = ! empty( $plugin_settings['info_cards']['icon_style'] ) ? sanitize_html_class( $plugin_settings['info_cards']['icon_style'] ) : 'outline';
+$primary_color      = ! empty( $plugin_settings['design']['primary_color'] ) ? $plugin_settings['design']['primary_color'] : '#2f6df6';
+$success_color      = ! empty( $plugin_settings['design']['success_color'] ) ? $plugin_settings['design']['success_color'] : '#16b364';
+$border_radius      = isset( $plugin_settings['design']['border_radius'] ) ? absint( $plugin_settings['design']['border_radius'] ) : 18;
+$card_shadow        = ! empty( $plugin_settings['design']['card_shadow'] ) ? sanitize_html_class( $plugin_settings['design']['card_shadow'] ) : 'medium';
+$support_url        = ! empty( $plugin_settings['support']['support_url'] ) ? $plugin_settings['support']['support_url'] : '';
+$support_link_text  = ! empty( $plugin_settings['support']['support_link_text'] ) ? $plugin_settings['support']['support_link_text'] : '';
 $shipping_lines     = array_filter(
 	array_map(
 		'trim',
@@ -43,7 +54,7 @@ if ( ! empty( $state_class ) ) {
 	$header_classes[] = $state_class;
 }
 ?>
-<section class="<?php echo esc_attr( implode( ' ', $header_classes ) ); ?>" data-current-status="<?php echo esc_attr( $status ); ?>">
+<section class="<?php echo esc_attr( implode( ' ', $header_classes ) ); ?> is-layout-<?php echo esc_attr( $layout_style ); ?> is-font-<?php echo esc_attr( $font_size ); ?> is-shadow-<?php echo esc_attr( $card_shadow ); ?>" data-current-status="<?php echo esc_attr( $status ); ?>" data-icon-style="<?php echo esc_attr( $icon_style ); ?>" style="--wootale-blue: <?php echo esc_attr( $primary_color ); ?>; --wootale-green: <?php echo esc_attr( $success_color ); ?>; --wootale-radius: <?php echo esc_attr( (string) $border_radius ); ?>px;">
 	<div class="wootale-order-tracking__shell">
 		<div class="wootale-order-tracking__body">
 			<div class="wootale-order-tracking__hero">
@@ -81,6 +92,53 @@ if ( ! empty( $state_class ) ) {
 					</a>
 				</div>
 			</div>
+
+			<?php if ( ! empty( $plugin_settings['info_cards']['show_order_date'] ) || ! empty( $plugin_settings['info_cards']['show_current_status'] ) || ! empty( $plugin_settings['info_cards']['show_payment_method'] ) || ! empty( $plugin_settings['info_cards']['show_billing_email'] ) ) : ?>
+			<div class="wootale-order-tracking__info-grid">
+				<?php if ( ! empty( $plugin_settings['info_cards']['show_order_date'] ) ) : ?>
+					<div class="wootale-order-tracking__info-card">
+						<span class="wootale-order-tracking__icon-badge is-blue" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<div class="wootale-order-tracking__info-copy">
+							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Order Date', 'wootale-order-tracking' ); ?></span>
+							<strong><?php echo esc_html( $created_date_short ? $created_date_short : __( 'N/A', 'wootale-order-tracking' ) ); ?></strong>
+							<?php if ( $created_time_short ) : ?>
+								<span><?php echo esc_html( $created_time_short ); ?></span>
+							<?php endif; ?>
+						</div>
+					</div>
+				<?php endif; ?>
+				<?php if ( ! empty( $plugin_settings['info_cards']['show_current_status'] ) ) : ?>
+					<div class="wootale-order-tracking__info-card">
+						<span class="wootale-order-tracking__icon-badge is-violet" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'tag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<div class="wootale-order-tracking__info-copy">
+							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Current Status', 'wootale-order-tracking' ); ?></span>
+							<strong><?php echo esc_html( $status_name ); ?></strong>
+							<?php if ( $status_subtitle ) : ?>
+								<span class="wootale-order-tracking__info-accent"><?php echo esc_html( $status_subtitle ); ?></span>
+							<?php endif; ?>
+						</div>
+					</div>
+				<?php endif; ?>
+				<?php if ( ! empty( $plugin_settings['info_cards']['show_payment_method'] ) ) : ?>
+					<div class="wootale-order-tracking__info-card">
+						<span class="wootale-order-tracking__icon-badge is-amber" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<div class="wootale-order-tracking__info-copy">
+							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Payment Method', 'wootale-order-tracking' ); ?></span>
+							<strong><?php echo esc_html( $payment_method ? $payment_method : __( 'N/A', 'wootale-order-tracking' ) ); ?></strong>
+						</div>
+					</div>
+				<?php endif; ?>
+				<?php if ( ! empty( $plugin_settings['info_cards']['show_billing_email'] ) ) : ?>
+					<div class="wootale-order-tracking__info-card">
+						<span class="wootale-order-tracking__icon-badge is-sky" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<div class="wootale-order-tracking__info-copy">
+							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Billing Email', 'wootale-order-tracking' ); ?></span>
+							<strong><?php echo esc_html( $billing_email ? $billing_email : __( 'N/A', 'wootale-order-tracking' ) ); ?></strong>
+						</div>
+					</div>
+				<?php endif; ?>
+			</div>
+			<?php endif; ?>
 
 			<section class="wootale-order-tracking__panel">
 				<div class="wootale-order-tracking__panel-head">
@@ -124,6 +182,7 @@ if ( ! empty( $state_class ) ) {
 			</section>
 
 			<div class="wootale-order-tracking__details-grid">
+				<?php if ( ! empty( $plugin_settings['general']['show_order_summary'] ) ) : ?>
 				<section class="wootale-order-tracking__panel">
 					<div class="wootale-order-tracking__panel-head">
 						<h3><?php esc_html_e( 'Order Items', 'wootale-order-tracking' ); ?></h3>
@@ -187,7 +246,9 @@ if ( ! empty( $state_class ) ) {
 						</div>
 					</div>
 				</section>
+				<?php endif; ?>
 
+				<?php if ( ! empty( $plugin_settings['general']['show_shipping_address'] ) ) : ?>
 				<section class="wootale-order-tracking__panel">
 					<div class="wootale-order-tracking__panel-head">
 						<h3><?php esc_html_e( 'Shipping Address', 'wootale-order-tracking' ); ?></h3>
@@ -222,12 +283,29 @@ if ( ! empty( $state_class ) ) {
 						</div>
 					<?php endif; ?>
 				</section>
+				<?php endif; ?>
 			</div>
 
+			<?php if ( ! empty( $plugin_settings['general']['show_order_notes'] ) && ! empty( $customer_note ) ) : ?>
+			<section class="wootale-order-tracking__panel wootale-order-tracking__note-panel">
+				<div class="wootale-order-tracking__panel-head">
+					<h3><?php esc_html_e( 'Order Notes', 'wootale-order-tracking' ); ?></h3>
+				</div>
+				<p class="wootale-order-tracking__note-copy"><?php echo esc_html( $customer_note ); ?></p>
+			</section>
+			<?php endif; ?>
+
+			<?php if ( ! empty( $plugin_settings['general']['show_support_message'] ) ) : ?>
 			<div class="wootale-order-tracking__footer-note">
 				<span class="wootale-order-tracking__footer-note-icon" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				<p><?php echo esc_html( $alert_message ? $alert_message : __( 'Tracking updates will appear here as your order moves through each stage.', 'wootale-order-tracking' ) ); ?></p>
+				<div class="wootale-order-tracking__footer-note-copy">
+					<p><?php echo esc_html( $alert_message ? $alert_message : $plugin_settings['support']['support_text'] ); ?></p>
+					<?php if ( ! empty( $support_url ) && ! empty( $support_link_text ) && empty( $alert_message ) ) : ?>
+						<a href="<?php echo esc_url( $support_url ); ?>"><?php echo esc_html( $support_link_text ); ?></a>
+					<?php endif; ?>
+				</div>
 			</div>
+			<?php endif; ?>
 		</div>
 	</div>
 </section>

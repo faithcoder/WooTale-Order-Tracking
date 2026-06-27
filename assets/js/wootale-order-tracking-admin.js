@@ -1,0 +1,123 @@
+( function () {
+	'use strict';
+
+	var root = document.querySelector( '.wootale-builder' );
+
+	if ( ! root ) {
+		return;
+	}
+
+	var form = root.querySelector( '.wootale-builder__form' );
+	var preview = root.querySelector( '.wootale-builder-preview' );
+	var previewButton = root.querySelector( '.wootale-builder__preview-btn' );
+	var tabs = root.querySelectorAll( '.wootale-builder__tab' );
+	var panels = root.querySelectorAll( '.wootale-builder__tab-panel' );
+
+	var setActiveTab = function ( target ) {
+		tabs.forEach( function ( tab ) {
+			var isActive = tab.getAttribute( 'data-tab-target' ) === target;
+			tab.classList.toggle( 'is-active', isActive );
+			tab.setAttribute( 'aria-selected', isActive ? 'true' : 'false' );
+		} );
+
+		panels.forEach( function ( panel ) {
+			var isActive = panel.getAttribute( 'data-tab-panel' ) === target;
+			panel.classList.toggle( 'is-active', isActive );
+			panel.hidden = ! isActive;
+		} );
+	};
+
+	tabs.forEach( function ( tab ) {
+		tab.addEventListener( 'click', function () {
+			setActiveTab( tab.getAttribute( 'data-tab-target' ) );
+		} );
+	} );
+
+	if ( previewButton && preview ) {
+		previewButton.addEventListener( 'click', function () {
+			preview.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+		} );
+	}
+
+	if ( ! form || ! preview ) {
+		return;
+	}
+
+	var setPreviewText = function ( selector, value ) {
+		var element = preview.querySelector( selector );
+
+		if ( element ) {
+			element.textContent = value;
+		}
+	};
+
+	var setPreviewVisibility = function ( selector, isVisible ) {
+		var elements = preview.querySelectorAll( selector );
+
+		elements.forEach( function ( element ) {
+			element.hidden = ! isVisible;
+		} );
+	};
+
+	var updatePreview = function () {
+		var data = new FormData( form );
+		var primary = data.get( 'wootale_order_tracking_settings[design][primary_color]' ) || '#2563eb';
+		var success = data.get( 'wootale_order_tracking_settings[design][success_color]' ) || '#16b364';
+		var radius = data.get( 'wootale_order_tracking_settings[design][border_radius]' ) || '18';
+		var layout = data.get( 'wootale_order_tracking_settings[design][layout_style]' ) || 'modern-card';
+		var fontSize = data.get( 'wootale_order_tracking_settings[design][font_size]' ) || 'medium';
+		var cardShadow = data.get( 'wootale_order_tracking_settings[design][card_shadow]' ) || 'medium';
+		var iconStyle = data.get( 'wootale_order_tracking_settings[info_cards][icon_style]' ) || 'outline';
+		var supportText = data.get( 'wootale_order_tracking_settings[support][support_text]' ) || 'Tracking updates will appear here as your order moves through each stage.';
+		var supportLinkText = data.get( 'wootale_order_tracking_settings[support][support_link_text]' ) || 'Contact Support';
+		var supportUrl = data.get( 'wootale_order_tracking_settings[support][support_url]' ) || '';
+		preview.style.setProperty( '--preview-primary', primary );
+		preview.style.setProperty( '--preview-success', success );
+		preview.style.setProperty( '--preview-radius', radius + 'px' );
+		preview.setAttribute( 'data-layout-style', layout );
+		preview.setAttribute( 'data-font-size', fontSize );
+		preview.setAttribute( 'data-card-shadow', cardShadow );
+		preview.setAttribute( 'data-icon-style', iconStyle );
+
+		setPreviewText( '.wootale-builder-preview__support-text', supportText );
+		setPreviewText( '.wootale-builder-preview__support-link', supportLinkText );
+		setPreviewVisibility( '.wootale-builder-preview__support-link', !! supportLinkText && !! supportUrl );
+
+		var processingLabel = data.get( 'wootale_order_tracking_settings[steps][processing][label]' ) || 'Processing';
+		setPreviewText( '.wootale-builder-preview__pill.is-success', processingLabel );
+		setPreviewText( '[data-preview-card="current-status"] span:last-child', processingLabel );
+
+		var previewSteps = preview.querySelectorAll( '.wootale-builder-preview__step span:last-child' );
+		var stepKeys = [ 'pending', 'processing', 'packed', 'shipped', 'out-for-delivery', 'completed' ];
+
+		previewSteps.forEach( function ( node, index ) {
+			var key = stepKeys[ index ];
+			var enabled = data.get( 'wootale_order_tracking_settings[steps][' + key + '][enabled]' );
+			var label = data.get( 'wootale_order_tracking_settings[steps][' + key + '][label]' ) || node.textContent;
+			var step = node.closest( '.wootale-builder-preview__step' );
+
+			node.textContent = label;
+
+			if ( step ) {
+				step.style.display = enabled ? '' : 'none';
+			}
+		} );
+
+		setPreviewVisibility( '[data-preview-card="order-date"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_order_date]' ) );
+		setPreviewVisibility( '[data-preview-card="current-status"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_current_status]' ) );
+		setPreviewVisibility( '[data-preview-card="payment-method"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_payment_method]' ) );
+		setPreviewVisibility( '[data-preview-card="billing-email"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_billing_email]' ) );
+		setPreviewVisibility( '[data-preview-block="order-summary"]', !! data.get( 'wootale_order_tracking_settings[general][show_order_summary]' ) );
+		setPreviewVisibility( '[data-preview-block="shipping-address"]', !! data.get( 'wootale_order_tracking_settings[general][show_shipping_address]' ) );
+		setPreviewVisibility( '[data-preview-block="order-notes"]', !! data.get( 'wootale_order_tracking_settings[general][show_order_notes]' ) );
+		setPreviewVisibility( '[data-preview-block="support-message"]', !! data.get( 'wootale_order_tracking_settings[general][show_support_message]' ) );
+
+		var visibleInfoCards = preview.querySelectorAll( '[data-preview-card]:not([hidden])' );
+		setPreviewVisibility( '[data-preview-block="info-cards"]', visibleInfoCards.length > 0 );
+		preview.classList.toggle( 'is-disabled', ! data.get( 'wootale_order_tracking_settings[general][enable_enhanced_ui]' ) );
+	};
+
+	form.addEventListener( 'input', updatePreview );
+	form.addEventListener( 'change', updatePreview );
+	updatePreview();
+}() );
