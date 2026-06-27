@@ -16,6 +16,10 @@
 	box-sizing: border-box;
 }
 
+.wootale-builder [hidden] {
+	display: none !important;
+}
+
 .wootale-builder__form {
 	display: grid;
 	gap: 20px;
@@ -217,6 +221,12 @@
 	width: 100%;
 }
 
+.wootale-builder__media-field {
+	display: grid;
+	gap: 8px;
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .wootale-builder__field textarea {
 	min-height: 86px;
 	resize: vertical;
@@ -261,6 +271,20 @@
 	display: grid;
 	gap: 14px;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wootale-builder__info-card-grid {
+	display: grid;
+	gap: 14px;
+}
+
+.wootale-builder__info-card-control {
+	background: #f8fbff;
+	border: 1px solid #edf2f8;
+	border-radius: 16px;
+	display: grid;
+	gap: 12px;
+	padding: 14px;
 }
 
 .wootale-builder__step-row .wootale-builder__toggle {
@@ -332,7 +356,7 @@
 .wootale-builder-preview__cards {
 	display: grid;
 	gap: 12px;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--preview-info-columns, 4), minmax(0, 1fr));
 }
 
 .wootale-builder-preview__mini-card,
@@ -357,6 +381,18 @@
 	display: block;
 	height: 28px;
 	margin-bottom: 2px;
+	width: 28px;
+}
+
+.wootale-builder-preview__mini-card:has(.wootale-builder-preview__mini-card-image:not([hidden]))::before {
+	display: none;
+}
+
+.wootale-builder-preview__mini-card-image {
+	border-radius: 999px;
+	display: block;
+	height: 28px;
+	object-fit: cover;
 	width: 28px;
 }
 

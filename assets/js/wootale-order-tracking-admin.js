@@ -33,6 +33,30 @@
 		} );
 	} );
 
+	root.querySelectorAll( '.wootale-builder__media-button' ).forEach( function ( button ) {
+		button.addEventListener( 'click', function () {
+			var input = button.parentElement ? button.parentElement.querySelector( 'input[type="url"]' ) : null;
+
+			if ( ! input || ! window.wp || ! window.wp.media ) {
+				return;
+			}
+
+			var frame = window.wp.media( {
+				title: 'Select icon or image',
+				button: { text: 'Use this image' },
+				multiple: false
+			} );
+
+			frame.on( 'select', function () {
+				var attachment = frame.state().get( 'selection' ).first().toJSON();
+				input.value = attachment.url || '';
+				input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+			} );
+
+			frame.open();
+		} );
+	} );
+
 	if ( previewButton && preview ) {
 		previewButton.addEventListener( 'click', function () {
 			preview.scrollIntoView( { behavior: 'smooth', block: 'start' } );
@@ -70,7 +94,6 @@
 		var iconStyle = data.get( 'wootale_order_tracking_settings[info_cards][icon_style]' ) || 'outline';
 		var supportText = data.get( 'wootale_order_tracking_settings[support][support_text]' ) || 'Tracking updates will appear here as your order moves through each stage.';
 		var supportLinkText = data.get( 'wootale_order_tracking_settings[support][support_link_text]' ) || 'Contact Support';
-		var supportUrl = data.get( 'wootale_order_tracking_settings[support][support_url]' ) || '';
 		preview.style.setProperty( '--preview-primary', primary );
 		preview.style.setProperty( '--preview-success', success );
 		preview.style.setProperty( '--preview-radius', radius + 'px' );
@@ -81,11 +104,10 @@
 
 		setPreviewText( '.wootale-builder-preview__support-text', supportText );
 		setPreviewText( '.wootale-builder-preview__support-link', supportLinkText );
-		setPreviewVisibility( '.wootale-builder-preview__support-link', !! supportLinkText );
+		setPreviewVisibility( '.wootale-builder-preview__support-link', !! supportLinkText && !! data.get( 'wootale_order_tracking_settings[general][show_support_button]' ) );
 
 		var processingLabel = data.get( 'wootale_order_tracking_settings[steps][processing][label]' ) || 'Processing';
 		setPreviewText( '.wootale-builder-preview__pill.is-success', processingLabel );
-		setPreviewText( '[data-preview-card="current-status"] span:last-child', processingLabel );
 
 		var previewSteps = preview.querySelectorAll( '.wootale-builder-preview__step span:last-child' );
 		var stepKeys = [ 'pending', 'processing', 'packed', 'shipped', 'out-for-delivery', 'completed' ];
@@ -103,10 +125,52 @@
 			}
 		} );
 
-		setPreviewVisibility( '[data-preview-card="order-date"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_order_date]' ) );
-		setPreviewVisibility( '[data-preview-card="current-status"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_current_status]' ) );
-		setPreviewVisibility( '[data-preview-card="payment-method"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_payment_method]' ) );
-		setPreviewVisibility( '[data-preview-card="billing-email"]', !! data.get( 'wootale_order_tracking_settings[info_cards][show_billing_email]' ) );
+		var cardValues = {
+			order_date: { label: 'Order Date', value: 'June 26, 2026' },
+			current_status: { label: 'Current Status', value: processingLabel },
+			payment_method: { label: 'Payment Method', value: 'Cash on delivery' },
+			billing_email: { label: 'Billing Email', value: 'customer@example.com' }
+		};
+		var visibleCards = 0;
+
+		preview.querySelectorAll( '[data-preview-card-index]' ).forEach( function ( card ) {
+			var index = card.getAttribute( 'data-preview-card-index' );
+			var enabled = !! data.get( 'wootale_order_tracking_settings[info_cards][cards][' + index + '][enabled]' );
+			var type = data.get( 'wootale_order_tracking_settings[info_cards][cards][' + index + '][type]' ) || 'order_date';
+			var label = data.get( 'wootale_order_tracking_settings[info_cards][cards][' + index + '][label]' ) || ( cardValues[ type ] ? cardValues[ type ].label : 'Order Date' );
+			var imageUrl = data.get( 'wootale_order_tracking_settings[info_cards][cards][' + index + '][image_url]' ) || '';
+			var title = card.querySelector( 'strong' );
+			var value = card.querySelector( 'span' );
+			var image = card.querySelector( '.wootale-builder-preview__mini-card-image' );
+
+			card.setAttribute( 'data-preview-card-type', type );
+
+			if ( title ) {
+				title.textContent = label;
+			}
+
+			if ( value ) {
+				value.textContent = cardValues[ type ] ? cardValues[ type ].value : cardValues.order_date.value;
+			}
+
+			if ( imageUrl && ! image ) {
+				image = document.createElement( 'img' );
+				image.className = 'wootale-builder-preview__mini-card-image';
+				image.alt = '';
+				card.insertBefore( image, card.firstChild );
+			}
+
+			if ( image ) {
+				image.hidden = ! imageUrl;
+				image.src = imageUrl;
+			}
+
+			card.hidden = ! enabled;
+
+			if ( enabled ) {
+				visibleCards += 1;
+			}
+		} );
 		setPreviewVisibility( '[data-preview-block="order-summary"]', !! data.get( 'wootale_order_tracking_settings[general][show_order_summary]' ) );
 		var showShippingAddress = !! data.get( 'wootale_order_tracking_settings[general][show_shipping_address]' );
 		var showContactEmail = !! data.get( 'wootale_order_tracking_settings[general][show_contact_email]' );
@@ -117,9 +181,16 @@
 		setPreviewVisibility( '[data-preview-block="contact-details"]', showShippingAddress && ( showContactEmail || showContactPhone ) );
 		setPreviewVisibility( '[data-preview-block="order-notes"]', !! data.get( 'wootale_order_tracking_settings[general][show_order_notes]' ) );
 		setPreviewVisibility( '[data-preview-block="support-message"]', !! data.get( 'wootale_order_tracking_settings[general][show_support_message]' ) );
+		setPreviewVisibility( '[data-preview-block="status-pill"]', !! data.get( 'wootale_order_tracking_settings[general][show_status_pill]' ) );
+		setPreviewVisibility( '[data-preview-block="invoice-button"]', !! data.get( 'wootale_order_tracking_settings[general][show_invoice_button]' ) );
 
-		var visibleInfoCards = preview.querySelectorAll( '[data-preview-card]:not([hidden])' );
-		setPreviewVisibility( '[data-preview-block="info-cards"]', visibleInfoCards.length > 0 );
+		var infoCardsBlock = preview.querySelector( '[data-preview-block="info-cards"]' );
+
+		if ( infoCardsBlock ) {
+			infoCardsBlock.style.setProperty( '--preview-info-columns', Math.max( 1, Math.min( 4, visibleCards ) ) );
+		}
+
+		setPreviewVisibility( '[data-preview-block="info-cards"]', visibleCards > 0 );
 		preview.classList.toggle( 'is-disabled', ! data.get( 'wootale_order_tracking_settings[general][enable_enhanced_ui]' ) );
 
 		root.querySelectorAll( '.wootale-builder__range input[type="range"]' ).forEach( function ( range ) {

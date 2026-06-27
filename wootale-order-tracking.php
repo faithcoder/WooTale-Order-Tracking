@@ -132,6 +132,8 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 				return;
 			}
 
+			wp_enqueue_media();
+
 			wp_enqueue_style(
 				'wootale-order-tracking-admin',
 				WOOTALE_ORDER_TRACKING_URL . 'assets/css/wootale-order-tracking-admin.css',
@@ -165,12 +167,15 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 			return array(
 				'general'          => array(
 					'enable_enhanced_ui' => true,
+					'show_status_pill' => true,
+					'show_invoice_button' => true,
 					'show_order_summary' => true,
 					'show_shipping_address' => true,
 					'show_contact_email' => true,
 					'show_contact_phone' => true,
 					'show_order_notes'  => true,
 					'show_support_message' => true,
+					'show_support_button' => true,
 				),
 				'steps'            => array(
 					'pending'          => array( 'enabled' => true, 'label' => 'Order Placed', 'statuses' => 'pending,on-hold' ),
@@ -194,6 +199,12 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 					'show_payment_method'=> true,
 					'show_billing_email' => true,
 					'icon_style'         => 'outline',
+					'cards'              => array(
+						array( 'enabled' => true, 'type' => 'order_date', 'label' => 'Order Date', 'image_url' => '' ),
+						array( 'enabled' => true, 'type' => 'current_status', 'label' => 'Current Status', 'image_url' => '' ),
+						array( 'enabled' => true, 'type' => 'payment_method', 'label' => 'Payment Method', 'image_url' => '' ),
+						array( 'enabled' => true, 'type' => 'billing_email', 'label' => 'Billing Email', 'image_url' => '' ),
+					),
 				),
 				'support'          => array(
 					'support_text'      => 'Tracking updates will appear here as your order moves through each stage.',
@@ -228,12 +239,15 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 
 			$checkbox_paths = array(
 				array( 'general', 'enable_enhanced_ui' ),
+				array( 'general', 'show_status_pill' ),
+				array( 'general', 'show_invoice_button' ),
 				array( 'general', 'show_order_summary' ),
 				array( 'general', 'show_shipping_address' ),
 				array( 'general', 'show_contact_email' ),
 				array( 'general', 'show_contact_phone' ),
 				array( 'general', 'show_order_notes' ),
 				array( 'general', 'show_support_message' ),
+				array( 'general', 'show_support_button' ),
 				array( 'info_cards', 'show_order_date' ),
 				array( 'info_cards', 'show_current_status' ),
 				array( 'info_cards', 'show_payment_method' ),
@@ -258,6 +272,30 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 			$output['design']['font_size']     = isset( $input['design']['font_size'] ) ? sanitize_key( $input['design']['font_size'] ) : $defaults['design']['font_size'];
 
 			$output['info_cards']['icon_style'] = isset( $input['info_cards']['icon_style'] ) ? sanitize_key( $input['info_cards']['icon_style'] ) : $defaults['info_cards']['icon_style'];
+			$output['info_cards']['cards']      = array();
+
+			$allowed_card_types = array_keys( self::get_info_card_type_options() );
+			$input_cards        = isset( $input['info_cards']['cards'] ) && is_array( $input['info_cards']['cards'] ) ? $input['info_cards']['cards'] : $defaults['info_cards']['cards'];
+
+			foreach ( array_values( $input_cards ) as $card_index => $card ) {
+				if ( $card_index >= 8 || ! is_array( $card ) ) {
+					continue;
+				}
+
+				$default_card = isset( $defaults['info_cards']['cards'][ $card_index ] ) ? $defaults['info_cards']['cards'][ $card_index ] : $defaults['info_cards']['cards'][0];
+				$type         = isset( $card['type'] ) ? sanitize_key( $card['type'] ) : $default_card['type'];
+
+				if ( ! in_array( $type, $allowed_card_types, true ) ) {
+					$type = 'order_date';
+				}
+
+				$output['info_cards']['cards'][] = array(
+					'enabled'   => ! empty( $card['enabled'] ),
+					'type'      => $type,
+					'label'     => isset( $card['label'] ) ? sanitize_text_field( $card['label'] ) : self::get_info_card_type_options()[ $type ],
+					'image_url' => isset( $card['image_url'] ) ? esc_url_raw( $card['image_url'] ) : '',
+				);
+			}
 
 			$output['support']['support_text']      = isset( $input['support']['support_text'] ) ? sanitize_textarea_field( $input['support']['support_text'] ) : $defaults['support']['support_text'];
 			$output['support']['support_link_text'] = isset( $input['support']['support_link_text'] ) ? sanitize_text_field( $input['support']['support_link_text'] ) : $defaults['support']['support_link_text'];
@@ -385,12 +423,15 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 		private function render_settings_section_general( $settings ) {
 			ob_start();
 			$this->render_checkbox_field( 'general][enable_enhanced_ui', esc_html__( 'Enable enhanced tracking UI', 'wootale-order-tracking' ), ! empty( $settings['general']['enable_enhanced_ui'] ) );
+			$this->render_checkbox_field( 'general][show_status_pill', esc_html__( 'Show status pill button', 'wootale-order-tracking' ), ! empty( $settings['general']['show_status_pill'] ) );
+			$this->render_checkbox_field( 'general][show_invoice_button', esc_html__( 'Show download invoice button', 'wootale-order-tracking' ), ! empty( $settings['general']['show_invoice_button'] ) );
 			$this->render_checkbox_field( 'general][show_order_summary', esc_html__( 'Show order summary', 'wootale-order-tracking' ), ! empty( $settings['general']['show_order_summary'] ) );
 			$this->render_checkbox_field( 'general][show_shipping_address', esc_html__( 'Show shipping address', 'wootale-order-tracking' ), ! empty( $settings['general']['show_shipping_address'] ) );
 			$this->render_checkbox_field( 'general][show_contact_email', esc_html__( 'Show contact email under shipping address', 'wootale-order-tracking' ), ! empty( $settings['general']['show_contact_email'] ) );
 			$this->render_checkbox_field( 'general][show_contact_phone', esc_html__( 'Show contact phone under shipping address', 'wootale-order-tracking' ), ! empty( $settings['general']['show_contact_phone'] ) );
 			$this->render_checkbox_field( 'general][show_order_notes', esc_html__( 'Show order notes', 'wootale-order-tracking' ), ! empty( $settings['general']['show_order_notes'] ) );
 			$this->render_checkbox_field( 'general][show_support_message', esc_html__( 'Show support message', 'wootale-order-tracking' ), ! empty( $settings['general']['show_support_message'] ) );
+			$this->render_checkbox_field( 'general][show_support_button', esc_html__( 'Show support CTA button', 'wootale-order-tracking' ), ! empty( $settings['general']['show_support_button'] ) );
 			$this->render_builder_card( 'General', 'Enable or hide the main tracking interface elements.', (string) ob_get_clean() );
 		}
 
@@ -476,10 +517,6 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 		 */
 		private function render_settings_section_info_cards( $settings ) {
 			ob_start();
-			$this->render_checkbox_field( 'info_cards][show_order_date', esc_html__( 'Show Order Date', 'wootale-order-tracking' ), ! empty( $settings['info_cards']['show_order_date'] ) );
-			$this->render_checkbox_field( 'info_cards][show_current_status', esc_html__( 'Show Current Status', 'wootale-order-tracking' ), ! empty( $settings['info_cards']['show_current_status'] ) );
-			$this->render_checkbox_field( 'info_cards][show_payment_method', esc_html__( 'Show Payment Method', 'wootale-order-tracking' ), ! empty( $settings['info_cards']['show_payment_method'] ) );
-			$this->render_checkbox_field( 'info_cards][show_billing_email', esc_html__( 'Show Billing Email', 'wootale-order-tracking' ), ! empty( $settings['info_cards']['show_billing_email'] ) );
 			$this->render_select_field(
 				'info_cards][icon_style',
 				esc_html__( 'Icon Style', 'wootale-order-tracking' ),
@@ -490,6 +527,24 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 					'none'    => 'None',
 				)
 			);
+			?>
+			<div class="wootale-builder__info-card-grid">
+				<?php foreach ( $settings['info_cards']['cards'] as $card_index => $card ) : ?>
+					<div class="wootale-builder__info-card-control">
+						<?php $this->render_checkbox_field( 'info_cards][cards][' . $card_index . '][enabled', esc_html__( 'Enable card', 'wootale-order-tracking' ), ! empty( $card['enabled'] ) ); ?>
+						<?php $this->render_select_field( 'info_cards][cards][' . $card_index . '][type', esc_html__( 'Card Content', 'wootale-order-tracking' ), $card['type'], self::get_info_card_type_options() ); ?>
+						<?php $this->render_text_field( 'info_cards][cards][' . $card_index . '][label', esc_html__( 'Card Label', 'wootale-order-tracking' ), $card['label'] ); ?>
+						<label class="wootale-builder__field">
+							<span><?php esc_html_e( 'Icon/Image URL', 'wootale-order-tracking' ); ?></span>
+							<div class="wootale-builder__media-field">
+								<input type="url" name="<?php echo esc_attr( WOOTALE_ORDER_TRACKING_OPTION . '[info_cards][cards][' . $card_index . '][image_url]' ); ?>" value="<?php echo esc_url( $card['image_url'] ); ?>" placeholder="<?php esc_attr_e( 'https://example.com/icon.svg', 'wootale-order-tracking' ); ?>">
+								<button type="button" class="button wootale-builder__media-button"><?php esc_html_e( 'Upload', 'wootale-order-tracking' ); ?></button>
+							</div>
+						</label>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<?php
 			$this->render_builder_card( 'Order Info Cards', 'Control which order detail cards appear and how icons are shown.', (string) ob_get_clean() );
 		}
 
@@ -621,6 +676,20 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 		}
 
 		/**
+		 * Get available info card content types.
+		 *
+		 * @return array<string, string>
+		 */
+		private static function get_info_card_type_options() {
+			return array(
+				'order_date'     => esc_html__( 'Order Date', 'wootale-order-tracking' ),
+				'current_status' => esc_html__( 'Current Status', 'wootale-order-tracking' ),
+				'payment_method' => esc_html__( 'Payment Method', 'wootale-order-tracking' ),
+				'billing_email'  => esc_html__( 'Billing Email', 'wootale-order-tracking' ),
+			);
+		}
+
+		/**
 		 * Render the admin live preview.
 		 *
 		 * @param array<string, mixed> $settings Settings array.
@@ -643,6 +712,21 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 					'shipped'    => 'Shipped',
 				);
 			}
+
+			$preview_card_values = array(
+				'order_date'     => array( 'label' => esc_html__( 'Order Date', 'wootale-order-tracking' ), 'value' => esc_html__( 'June 26, 2026', 'wootale-order-tracking' ) ),
+				'current_status' => array( 'label' => esc_html__( 'Current Status', 'wootale-order-tracking' ), 'value' => $preview_steps['processing'] ?? 'Processing' ),
+				'payment_method' => array( 'label' => esc_html__( 'Payment Method', 'wootale-order-tracking' ), 'value' => esc_html__( 'Cash on delivery', 'wootale-order-tracking' ) ),
+				'billing_email'  => array( 'label' => esc_html__( 'Billing Email', 'wootale-order-tracking' ), 'value' => 'customer@example.com' ),
+			);
+
+			$enabled_preview_cards = array_filter(
+				$settings['info_cards']['cards'],
+				static function ( $card ) {
+					return ! empty( $card['enabled'] );
+				}
+			);
+			$preview_card_count = max( 1, min( 4, count( $enabled_preview_cards ) ) );
 			?>
 			<div class="wootale-builder-preview" data-layout-style="<?php echo esc_attr( $settings['design']['layout_style'] ); ?>" data-font-size="<?php echo esc_attr( $settings['design']['font_size'] ); ?>" data-card-shadow="<?php echo esc_attr( $settings['design']['card_shadow'] ); ?>" data-icon-style="<?php echo esc_attr( $settings['info_cards']['icon_style'] ); ?>" style="--preview-primary: <?php echo esc_attr( $settings['design']['primary_color'] ); ?>; --preview-success: <?php echo esc_attr( $settings['design']['success_color'] ); ?>; --preview-radius: <?php echo esc_attr( $settings['design']['border_radius'] ); ?>px;">
 				<div class="wootale-builder-preview__header">
@@ -651,23 +735,24 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 						<p><?php esc_html_e( 'Modern tracker preview', 'wootale-order-tracking' ); ?></p>
 					</div>
 					<div class="wootale-builder-preview__actions">
-						<span class="wootale-builder-preview__pill is-success"><?php echo esc_html( $preview_steps['processing'] ?? 'Processing' ); ?></span>
-						<span class="wootale-builder-preview__pill"><?php esc_html_e( 'Download Invoice', 'wootale-order-tracking' ); ?></span>
+						<span class="wootale-builder-preview__pill is-success" data-preview-block="status-pill"><?php echo esc_html( $preview_steps['processing'] ?? 'Processing' ); ?></span>
+						<span class="wootale-builder-preview__pill" data-preview-block="invoice-button"><?php esc_html_e( 'Download Invoice', 'wootale-order-tracking' ); ?></span>
 					</div>
 				</div>
-				<div class="wootale-builder-preview__cards" data-preview-block="info-cards">
-					<?php if ( ! empty( $settings['info_cards']['show_order_date'] ) ) : ?>
-						<div class="wootale-builder-preview__mini-card" data-preview-card="order-date"><strong><?php esc_html_e( 'Order Date', 'wootale-order-tracking' ); ?></strong><span><?php esc_html_e( 'June 26, 2026', 'wootale-order-tracking' ); ?></span></div>
-					<?php endif; ?>
-					<?php if ( ! empty( $settings['info_cards']['show_current_status'] ) ) : ?>
-						<div class="wootale-builder-preview__mini-card" data-preview-card="current-status"><strong><?php esc_html_e( 'Current Status', 'wootale-order-tracking' ); ?></strong><span><?php echo esc_html( $preview_steps['processing'] ?? 'Processing' ); ?></span></div>
-					<?php endif; ?>
-					<?php if ( ! empty( $settings['info_cards']['show_payment_method'] ) ) : ?>
-						<div class="wootale-builder-preview__mini-card" data-preview-card="payment-method"><strong><?php esc_html_e( 'Payment Method', 'wootale-order-tracking' ); ?></strong><span><?php esc_html_e( 'Cash on delivery', 'wootale-order-tracking' ); ?></span></div>
-					<?php endif; ?>
-					<?php if ( ! empty( $settings['info_cards']['show_billing_email'] ) ) : ?>
-						<div class="wootale-builder-preview__mini-card" data-preview-card="billing-email"><strong><?php esc_html_e( 'Billing Email', 'wootale-order-tracking' ); ?></strong><span>customer@example.com</span></div>
-					<?php endif; ?>
+				<div class="wootale-builder-preview__cards" data-preview-block="info-cards" style="--preview-info-columns: <?php echo esc_attr( (string) $preview_card_count ); ?>;">
+					<?php foreach ( $settings['info_cards']['cards'] as $card_index => $card ) : ?>
+						<?php
+						$card_type  = isset( $preview_card_values[ $card['type'] ] ) ? $card['type'] : 'order_date';
+						$card_label = ! empty( $card['label'] ) ? $card['label'] : $preview_card_values[ $card_type ]['label'];
+						?>
+						<div class="wootale-builder-preview__mini-card" data-preview-card-index="<?php echo esc_attr( (string) $card_index ); ?>" data-preview-card-type="<?php echo esc_attr( $card_type ); ?>"<?php echo empty( $card['enabled'] ) ? ' hidden' : ''; ?>>
+							<?php if ( ! empty( $card['image_url'] ) ) : ?>
+								<img class="wootale-builder-preview__mini-card-image" src="<?php echo esc_url( $card['image_url'] ); ?>" alt="">
+							<?php endif; ?>
+							<strong><?php echo esc_html( $card_label ); ?></strong>
+							<span><?php echo esc_html( $preview_card_values[ $card_type ]['value'] ); ?></span>
+						</div>
+					<?php endforeach; ?>
 				</div>
 				<div class="wootale-builder-preview__progress">
 					<?php $preview_index = 0; ?>
@@ -705,7 +790,7 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 						<h4><?php esc_html_e( 'Need help?', 'wootale-order-tracking' ); ?></h4>
 						<span class="wootale-builder-preview__support-text"><?php echo esc_html( $settings['support']['support_text'] ); ?></span>
 					</div>
-					<span class="wootale-builder-preview__support-link"><?php echo esc_html( $settings['support']['support_link_text'] ); ?></span>
+					<span class="wootale-builder-preview__support-link" data-preview-block="support-button"><?php echo esc_html( $settings['support']['support_link_text'] ); ?></span>
 				</div>
 			</div>
 			<?php

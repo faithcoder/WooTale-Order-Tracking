@@ -143,6 +143,19 @@
 	color: var(--wootale-sky);
 }
 
+.wootale-order-tracking__icon-badge.is-image {
+	background: #ffffff;
+	border: 1px solid var(--wootale-border);
+	overflow: hidden;
+}
+
+.wootale-order-tracking__icon-badge.is-image img {
+	display: block;
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
+}
+
 .wootale-order-tracking__status-pill {
 	align-items: center;
 	background: var(--wootale-green-soft);
@@ -213,7 +226,7 @@
 .wootale-order-tracking__info-grid {
 	display: grid;
 	gap: 0.8rem;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--wootale-info-columns, 4), minmax(0, 1fr));
 	margin: 1rem 0;
 }
 
@@ -769,7 +782,6 @@
 }
 
 @media (max-width: 1100px) {
-	.wootale-order-tracking__info-grid,
 	.wootale-order-tracking__details-grid {
 		grid-template-columns: 1fr 1fr;
 	}

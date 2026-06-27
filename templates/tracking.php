@@ -45,6 +45,22 @@ $support_url        = ! empty( $plugin_settings['support']['support_url'] ) ? $p
 $support_link_text  = ! empty( $plugin_settings['support']['support_link_text'] ) ? $plugin_settings['support']['support_link_text'] : '';
 $show_contact_email = ! empty( $plugin_settings['general']['show_contact_email'] );
 $show_contact_phone = ! empty( $plugin_settings['general']['show_contact_phone'] );
+$show_status_pill   = ! empty( $plugin_settings['general']['show_status_pill'] );
+$show_invoice_button = ! empty( $plugin_settings['general']['show_invoice_button'] );
+$show_support_button = ! empty( $plugin_settings['general']['show_support_button'] );
+$info_card_values   = array(
+	'order_date'     => array( 'label' => esc_html__( 'Order Date', 'wootale-order-tracking' ), 'value' => $created_date_short ? $created_date_short : __( 'N/A', 'wootale-order-tracking' ), 'meta' => $created_time_short, 'icon' => 'calendar' ),
+	'current_status' => array( 'label' => esc_html__( 'Current Status', 'wootale-order-tracking' ), 'value' => $status_name, 'meta' => $status_subtitle, 'icon' => 'tag' ),
+	'payment_method' => array( 'label' => esc_html__( 'Payment Method', 'wootale-order-tracking' ), 'value' => $payment_method ? $payment_method : __( 'N/A', 'wootale-order-tracking' ), 'meta' => '', 'icon' => 'card' ),
+	'billing_email'  => array( 'label' => esc_html__( 'Billing Email', 'wootale-order-tracking' ), 'value' => $billing_email ? $billing_email : __( 'N/A', 'wootale-order-tracking' ), 'meta' => '', 'icon' => 'mail' ),
+);
+$enabled_info_cards = array_filter(
+	$plugin_settings['info_cards']['cards'],
+	static function ( $card ) {
+		return ! empty( $card['enabled'] );
+	}
+);
+$info_card_columns = max( 1, min( 4, count( $enabled_info_cards ) ) );
 $shipping_lines     = array_filter(
 	array_map(
 		'trim',
@@ -84,61 +100,47 @@ if ( ! empty( $state_class ) ) {
 				</div>
 
 				<div class="wootale-order-tracking__hero-actions">
+					<?php if ( $show_status_pill ) : ?>
 					<div class="wootale-order-tracking__status-pill">
 						<span class="wootale-order-tracking__status-pill-icon" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<span><?php echo esc_html( $status_name ); ?></span>
 					</div>
+					<?php endif; ?>
+					<?php if ( $show_invoice_button ) : ?>
 					<a class="wootale-order-tracking__button" href="<?php echo esc_url( $download_url ); ?>">
 						<span aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 						<span><?php esc_html_e( 'Download Invoice', 'wootale-order-tracking' ); ?></span>
 					</a>
+					<?php endif; ?>
 				</div>
 			</div>
 
-			<?php if ( ! empty( $plugin_settings['info_cards']['show_order_date'] ) || ! empty( $plugin_settings['info_cards']['show_current_status'] ) || ! empty( $plugin_settings['info_cards']['show_payment_method'] ) || ! empty( $plugin_settings['info_cards']['show_billing_email'] ) ) : ?>
-			<div class="wootale-order-tracking__info-grid">
-				<?php if ( ! empty( $plugin_settings['info_cards']['show_order_date'] ) ) : ?>
+			<?php if ( ! empty( $enabled_info_cards ) ) : ?>
+			<div class="wootale-order-tracking__info-grid" style="--wootale-info-columns: <?php echo esc_attr( (string) $info_card_columns ); ?>;">
+				<?php foreach ( $plugin_settings['info_cards']['cards'] as $card ) : ?>
+					<?php
+					if ( empty( $card['enabled'] ) ) {
+						continue;
+					}
+
+					$card_type = isset( $info_card_values[ $card['type'] ] ) ? $card['type'] : 'order_date';
+					$card_data = $info_card_values[ $card_type ];
+					?>
 					<div class="wootale-order-tracking__info-card">
-						<span class="wootale-order-tracking__icon-badge is-blue" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<?php if ( ! empty( $card['image_url'] ) ) : ?>
+							<span class="wootale-order-tracking__icon-badge is-image" aria-hidden="true"><img src="<?php echo esc_url( $card['image_url'] ); ?>" alt=""></span>
+						<?php else : ?>
+							<span class="wootale-order-tracking__icon-badge is-blue" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( $card_data['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+						<?php endif; ?>
 						<div class="wootale-order-tracking__info-copy">
-							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Order Date', 'wootale-order-tracking' ); ?></span>
-							<strong><?php echo esc_html( $created_date_short ? $created_date_short : __( 'N/A', 'wootale-order-tracking' ) ); ?></strong>
-							<?php if ( $created_time_short ) : ?>
-								<span><?php echo esc_html( $created_time_short ); ?></span>
+							<span class="wootale-order-tracking__info-label"><?php echo esc_html( ! empty( $card['label'] ) ? $card['label'] : $card_data['label'] ); ?></span>
+							<strong><?php echo esc_html( $card_data['value'] ); ?></strong>
+							<?php if ( ! empty( $card_data['meta'] ) ) : ?>
+								<span class="wootale-order-tracking__info-accent"><?php echo esc_html( $card_data['meta'] ); ?></span>
 							<?php endif; ?>
 						</div>
 					</div>
-				<?php endif; ?>
-				<?php if ( ! empty( $plugin_settings['info_cards']['show_current_status'] ) ) : ?>
-					<div class="wootale-order-tracking__info-card">
-						<span class="wootale-order-tracking__icon-badge is-violet" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'tag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-						<div class="wootale-order-tracking__info-copy">
-							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Current Status', 'wootale-order-tracking' ); ?></span>
-							<strong><?php echo esc_html( $status_name ); ?></strong>
-							<?php if ( $status_subtitle ) : ?>
-								<span class="wootale-order-tracking__info-accent"><?php echo esc_html( $status_subtitle ); ?></span>
-							<?php endif; ?>
-						</div>
-					</div>
-				<?php endif; ?>
-				<?php if ( ! empty( $plugin_settings['info_cards']['show_payment_method'] ) ) : ?>
-					<div class="wootale-order-tracking__info-card">
-						<span class="wootale-order-tracking__icon-badge is-amber" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-						<div class="wootale-order-tracking__info-copy">
-							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Payment Method', 'wootale-order-tracking' ); ?></span>
-							<strong><?php echo esc_html( $payment_method ? $payment_method : __( 'N/A', 'wootale-order-tracking' ) ); ?></strong>
-						</div>
-					</div>
-				<?php endif; ?>
-				<?php if ( ! empty( $plugin_settings['info_cards']['show_billing_email'] ) ) : ?>
-					<div class="wootale-order-tracking__info-card">
-						<span class="wootale-order-tracking__icon-badge is-sky" aria-hidden="true"><?php echo WooTale_Order_Tracking::get_icon_svg( 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-						<div class="wootale-order-tracking__info-copy">
-							<span class="wootale-order-tracking__info-label"><?php esc_html_e( 'Billing Email', 'wootale-order-tracking' ); ?></span>
-							<strong><?php echo esc_html( $billing_email ? $billing_email : __( 'N/A', 'wootale-order-tracking' ) ); ?></strong>
-						</div>
-					</div>
-				<?php endif; ?>
+				<?php endforeach; ?>
 			</div>
 			<?php endif; ?>
 
@@ -304,9 +306,9 @@ if ( ! empty( $state_class ) ) {
 					<h3><?php esc_html_e( 'Need help?', 'wootale-order-tracking' ); ?></h3>
 					<p><?php echo esc_html( $alert_message ? $alert_message : $plugin_settings['support']['support_text'] ); ?></p>
 				</div>
-				<?php if ( ! empty( $support_url ) && ! empty( $support_link_text ) && empty( $alert_message ) ) : ?>
+				<?php if ( $show_support_button && ! empty( $support_url ) && ! empty( $support_link_text ) && empty( $alert_message ) ) : ?>
 					<a class="wootale-order-tracking__support-cta-link" href="<?php echo esc_url( $support_url ); ?>"><?php echo esc_html( $support_link_text ); ?></a>
-				<?php elseif ( ! empty( $support_link_text ) && empty( $alert_message ) ) : ?>
+				<?php elseif ( $show_support_button && ! empty( $support_link_text ) && empty( $alert_message ) ) : ?>
 					<span class="wootale-order-tracking__support-cta-link" role="presentation"><?php echo esc_html( $support_link_text ); ?></span>
 				<?php endif; ?>
 			</div>
