@@ -59,6 +59,7 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 			add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
 			add_action( 'admin_init', array( $this, 'register_settings' ) );
+			add_action( 'current_screen', array( $this, 'suppress_external_admin_notices' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 			add_filter( 'woocommerce_locate_template', array( $this, 'locate_template' ), 20, 3 );
 			add_action( 'woocommerce_order_status_changed', array( $this, 'capture_status_timestamp' ), 10, 4 );
@@ -119,6 +120,21 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 					'default'           => self::get_default_settings(),
 				)
 			);
+		}
+
+		/**
+		 * Keep unrelated plugin notices from breaking the builder dashboard layout.
+		 *
+		 * @param WP_Screen|null $screen Current admin screen.
+		 * @return void
+		 */
+		public function suppress_external_admin_notices( $screen ) {
+			if ( ! $screen instanceof WP_Screen || 'toplevel_page_wootale-order-tracking' !== $screen->id ) {
+				return;
+			}
+
+			remove_all_actions( 'admin_notices' );
+			remove_all_actions( 'all_admin_notices' );
 		}
 
 		/**

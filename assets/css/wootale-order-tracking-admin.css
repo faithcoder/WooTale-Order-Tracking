@@ -20,6 +20,13 @@
 	display: none !important;
 }
 
+.wootale-builder .notice:not(.wootale-builder__notice),
+.wootale-builder .updated:not(.wootale-builder__notice),
+.wootale-builder .error:not(.wootale-builder__notice),
+.wootale-builder .update-nag {
+	display: none !important;
+}
+
 .wootale-builder__form {
 	display: grid;
 	gap: 20px;
