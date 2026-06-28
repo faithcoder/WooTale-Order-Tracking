@@ -1312,92 +1312,353 @@ if ( ! class_exists( 'WooTale_Order_Tracking' ) ) {
 				wp_die( esc_html__( 'You are not allowed to download this invoice.', 'wootale-order-tracking' ) );
 			}
 
-			nocache_headers();
-			header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
-			header( 'Content-Disposition: attachment; filename="invoice-order-' . $order->get_order_number() . '.html"' );
+			if ( headers_sent() ) {
+				wp_die( esc_html__( 'Unable to generate the invoice because output has already started.', 'wootale-order-tracking' ) );
+			}
 
-			echo self::get_invoice_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			while ( ob_get_level() > 0 ) {
+				$buffer_status = ob_get_status();
+
+				if ( empty( $buffer_status['del'] ) ) {
+					break;
+				}
+
+				ob_end_clean();
+			}
+
+			nocache_headers();
+			header( 'X-Content-Type-Options: nosniff' );
+			header( 'Content-Type: application/pdf' );
+			header( 'Content-Disposition: attachment; filename="invoice-order-' . sanitize_file_name( $order->get_order_number() ) . '.pdf"' );
+
+			echo self::get_invoice_pdf( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			exit;
 		}
 
 		/**
-		 * Render downloadable invoice HTML.
+		 * Render downloadable invoice PDF.
 		 *
 		 * @param WC_Order $order WooCommerce order object.
 		 * @return string
 		 */
-		public static function get_invoice_html( $order ) {
-			ob_start();
-			?>
-			<!doctype html>
-			<html <?php language_attributes(); ?>>
-			<head>
-				<meta charset="<?php bloginfo( 'charset' ); ?>">
-				<meta name="viewport" content="width=device-width, initial-scale=1">
-				<title><?php echo esc_html( sprintf( 'Invoice - Order #%s', $order->get_order_number() ) ); ?></title>
-				<style>
-					body{font-family:Arial,sans-serif;color:#14213d;margin:40px;background:#f7f9fc}
-					.invoice{max-width:860px;margin:0 auto;background:#fff;border:1px solid #dbe4f0;border-radius:20px;padding:32px}
-					.invoice-header,.invoice-total-row{display:flex;justify-content:space-between;gap:20px}
-					.invoice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
-					.invoice-card{background:#f9fbff;border:1px solid #e4ebf5;border-radius:14px;padding:16px}
-					.invoice-items{width:100%;border-collapse:collapse;margin-top:24px}
-					.invoice-items th,.invoice-items td{padding:14px 0;border-bottom:1px solid #e8eef6;text-align:left}
-					.invoice-items th:last-child,.invoice-items td:last-child{text-align:right}
-					.invoice-total{margin-top:24px;padding:18px;border-radius:16px;background:#f3f7ff;border:1px solid #dfe8fb}
-					@media (max-width:640px){body{margin:16px}.invoice{padding:20px}.invoice-header,.invoice-total-row{flex-direction:column}.invoice-grid{grid-template-columns:1fr}}
-				</style>
-			</head>
-			<body>
-				<div class="invoice">
-					<div class="invoice-header">
-						<div>
-							<h1><?php echo esc_html( get_bloginfo( 'name' ) ); ?></h1>
-							<p><?php esc_html_e( 'Order Invoice', 'wootale-order-tracking' ); ?></p>
-						</div>
-						<div>
-							<strong><?php echo esc_html( sprintf( 'Order #%s', $order->get_order_number() ) ); ?></strong><br>
-							<span><?php echo esc_html( wc_format_datetime( $order->get_date_created() ) ); ?></span>
-						</div>
-					</div>
-					<div class="invoice-grid">
-						<div class="invoice-card">
-							<strong><?php esc_html_e( 'Billing', 'wootale-order-tracking' ); ?></strong>
-							<p><?php echo wp_kses_post( $order->get_formatted_billing_address() ?: esc_html__( 'N/A', 'wootale-order-tracking' ) ); ?></p>
-						</div>
-						<div class="invoice-card">
-							<strong><?php esc_html_e( 'Shipping', 'wootale-order-tracking' ); ?></strong>
-							<p><?php echo wp_kses_post( $order->get_formatted_shipping_address() ?: esc_html__( 'N/A', 'wootale-order-tracking' ) ); ?></p>
-						</div>
-					</div>
-					<table class="invoice-items">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'Item', 'wootale-order-tracking' ); ?></th>
-								<th><?php esc_html_e( 'Qty', 'wootale-order-tracking' ); ?></th>
-								<th><?php esc_html_e( 'Total', 'wootale-order-tracking' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $order->get_items() as $item ) : ?>
-								<tr>
-									<td><?php echo esc_html( $item->get_name() ); ?></td>
-									<td><?php echo esc_html( (string) $item->get_quantity() ); ?></td>
-									<td><?php echo wp_kses_post( $order->get_formatted_line_subtotal( $item ) ); ?></td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-					<div class="invoice-total">
-						<div class="invoice-total-row"><span><?php esc_html_e( 'Subtotal', 'wootale-order-tracking' ); ?></span><strong><?php echo wp_kses_post( $order->get_subtotal_to_display() ); ?></strong></div>
-						<div class="invoice-total-row"><span><?php esc_html_e( 'Shipping', 'wootale-order-tracking' ); ?></span><strong><?php echo wp_kses_post( wc_price( (float) $order->get_shipping_total(), array( 'currency' => $order->get_currency() ) ) ); ?></strong></div>
-						<div class="invoice-total-row"><span><?php esc_html_e( 'Total', 'wootale-order-tracking' ); ?></span><strong><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></strong></div>
-					</div>
-				</div>
-			</body>
-			</html>
-			<?php
-			return (string) ob_get_clean();
+		public static function get_invoice_pdf( $order ) {
+			$order_number  = self::sanitize_pdf_text( $order->get_order_number() );
+			$created_date  = $order->get_date_created() ? self::sanitize_pdf_text( wc_format_datetime( $order->get_date_created() ) ) : '';
+			$payment_title = self::sanitize_pdf_text( $order->get_payment_method_title() ? $order->get_payment_method_title() : __( 'N/A', 'wootale-order-tracking' ) );
+			$content       = '';
+
+			$content .= self::pdf_rect( 0, 700, 612, 92, 'fill', '2f6df6' );
+			$content .= self::pdf_text( get_bloginfo( 'name' ), 54, 752, 22, 'F2', 'ffffff' );
+			$content .= self::pdf_text( __( 'Order Invoice', 'wootale-order-tracking' ), 54, 728, 12, 'F1', 'eaf2ff' );
+			$content .= self::pdf_text( sprintf( 'Invoice #%s', $order_number ), 390, 752, 16, 'F2', 'ffffff' );
+			$content .= self::pdf_text( $created_date, 390, 730, 10, 'F1', 'eaf2ff' );
+
+			$content .= self::pdf_rect( 54, 632, 504, 44, 'fill', 'f6f9ff' );
+			$content .= self::pdf_rect( 54, 632, 504, 44, 'stroke', 'd9e4f5' );
+			$content .= self::pdf_text( 'Order Number', 72, 657, 8, 'F2', '667085' );
+			$content .= self::pdf_text( '#' . $order_number, 72, 642, 11, 'F2', '101828' );
+			$content .= self::pdf_text( 'Status', 226, 657, 8, 'F2', '667085' );
+			$content .= self::pdf_text( wc_get_order_status_name( $order->get_status() ), 226, 642, 11, 'F2', '101828' );
+			$content .= self::pdf_text( 'Payment Method', 380, 657, 8, 'F2', '667085' );
+			$content .= self::pdf_text( $payment_title, 380, 642, 11, 'F2', '101828' );
+
+			$content .= self::pdf_address_card( 'Billing Address', self::format_pdf_address_lines( $order->get_formatted_billing_address() ), 54, 480 );
+			$content .= self::pdf_address_card( 'Shipping Address', self::format_pdf_address_lines( $order->get_formatted_shipping_address() ), 314, 480 );
+
+			$content .= self::pdf_text( 'Order Items', 54, 448, 14, 'F2', '101828' );
+			$content .= self::pdf_rect( 54, 414, 504, 24, 'fill', 'f3f7ff' );
+			$content .= self::pdf_rect( 54, 414, 504, 24, 'stroke', 'd9e4f5' );
+			$content .= self::pdf_text( 'Item', 70, 422, 9, 'F2', '344054' );
+			$content .= self::pdf_text( 'Qty', 390, 422, 9, 'F2', '344054' );
+			$content .= self::pdf_text( 'Total', 490, 422, 9, 'F2', '344054' );
+
+			$row_y = 390;
+
+			foreach ( $order->get_items() as $item ) {
+				if ( $row_y < 220 ) {
+					break;
+				}
+
+				$product_name = self::truncate_pdf_text( $item->get_name(), 46 );
+				$line_total   = self::format_pdf_money( $order->get_formatted_line_subtotal( $item ) );
+				$content     .= self::pdf_line( 54, $row_y - 9, 558, $row_y - 9, 'edf2f7' );
+				$content     .= self::pdf_text( $product_name, 70, $row_y, 10, 'F1', '101828' );
+				$content     .= self::pdf_text( (string) $item->get_quantity(), 394, $row_y, 10, 'F1', '101828' );
+				$content     .= self::pdf_text( $line_total, 490, $row_y, 10, 'F2', '101828' );
+				$row_y       -= 28;
+			}
+
+			$totals_y = min( 180, $row_y - 18 );
+			$totals_y = max( 90, $totals_y );
+
+			$content .= self::pdf_rect( 342, $totals_y, 216, 92, 'fill', 'f6f9ff' );
+			$content .= self::pdf_rect( 342, $totals_y, 216, 92, 'stroke', 'd9e4f5' );
+			$content .= self::pdf_text( 'Subtotal', 362, $totals_y + 66, 10, 'F1', '667085' );
+			$content .= self::pdf_text( self::format_pdf_money( $order->get_subtotal_to_display() ), 478, $totals_y + 66, 10, 'F2', '101828' );
+			$content .= self::pdf_text( 'Shipping', 362, $totals_y + 42, 10, 'F1', '667085' );
+			$content .= self::pdf_text( self::format_pdf_money( wc_price( (float) $order->get_shipping_total(), array( 'currency' => $order->get_currency() ) ) ), 478, $totals_y + 42, 10, 'F2', '101828' );
+			$content .= self::pdf_line( 362, $totals_y + 30, 538, $totals_y + 30, 'd9e4f5' );
+			$content .= self::pdf_text( 'Total', 362, $totals_y + 12, 13, 'F2', '2f6df6' );
+			$content .= self::pdf_text( self::format_pdf_money( $order->get_formatted_order_total() ), 470, $totals_y + 12, 13, 'F2', '2f6df6' );
+
+			$content .= self::pdf_line( 54, 52, 558, 52, 'd9e4f5' );
+			$content .= self::pdf_text( 'Thank you for your order.', 54, 34, 9, 'F1', '667085' );
+
+			return self::build_simple_pdf( $content );
+		}
+
+		/**
+		 * Convert an HTML address into plain PDF lines.
+		 *
+		 * @param string $address HTML address.
+		 * @return array<int, array<string, string|int>>
+		 */
+		private static function format_pdf_address_lines( $address ) {
+			$address = trim( wp_strip_all_tags( str_replace( array( '<br />', '<br>', '<br/>' ), "\n", (string) $address ) ) );
+
+			if ( '' === $address ) {
+				return array( array( 'text' => 'N/A' ) );
+			}
+
+			$lines = array();
+
+			foreach ( preg_split( '/\r\n|\r|\n/', $address ) as $line ) {
+				$line = trim( $line );
+
+				if ( '' !== $line ) {
+					$lines[] = array( 'text' => $line );
+				}
+			}
+
+			return $lines;
+		}
+
+		/**
+		 * Convert WooCommerce price HTML into PDF-safe text.
+		 *
+		 * @param string $value Price HTML.
+		 * @return string
+		 */
+		private static function format_pdf_money( $value ) {
+			return self::sanitize_pdf_text( html_entity_decode( wp_strip_all_tags( (string) $value ), ENT_QUOTES, 'UTF-8' ) );
+		}
+
+		/**
+		 * Sanitize text for a simple core-font PDF.
+		 *
+		 * @param string $text Raw text.
+		 * @return string
+		 */
+		private static function sanitize_pdf_text( $text ) {
+			$text = html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' );
+			$text = preg_replace( '/\s+/', ' ', $text );
+
+			if ( function_exists( 'iconv' ) ) {
+				$text = iconv( 'UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $text );
+				$text = false === $text ? '' : $text;
+			} else {
+				$text = preg_replace( '/[^\x20-\x7E]/', '', $text );
+			}
+
+			return trim( $text );
+		}
+
+		/**
+		 * Truncate text for fixed-width PDF table columns.
+		 *
+		 * @param string $text Raw text.
+		 * @param int    $limit Character limit.
+		 * @return string
+		 */
+		private static function truncate_pdf_text( $text, $limit ) {
+			$text  = self::sanitize_pdf_text( $text );
+			$limit = absint( $limit );
+
+			if ( $limit > 3 && strlen( $text ) > $limit ) {
+				return substr( $text, 0, $limit - 3 ) . '...';
+			}
+
+			return $text;
+		}
+
+		/**
+		 * Render a PDF address card.
+		 *
+		 * @param string                                      $title Card title.
+		 * @param array<int, array<string, string|int>>       $lines Address lines.
+		 * @param int                                         $x X coordinate.
+		 * @param int                                         $y Y coordinate.
+		 * @return string
+		 */
+		private static function pdf_address_card( $title, $lines, $x, $y ) {
+			$content = self::pdf_rect( $x, $y, 244, 126, 'fill', 'ffffff' );
+			$content .= self::pdf_rect( $x, $y, 244, 126, 'stroke', 'd9e4f5' );
+			$content .= self::pdf_text( $title, $x + 16, $y + 100, 12, 'F2', '101828' );
+
+			$line_y = $y + 78;
+			$count  = 0;
+
+			foreach ( $lines as $line ) {
+				if ( $count >= 5 || empty( $line['text'] ) ) {
+					continue;
+				}
+
+				$content .= self::pdf_text( self::truncate_pdf_text( (string) $line['text'], 34 ), $x + 16, $line_y, 9, 'F1', '667085' );
+				$line_y  -= 15;
+				++$count;
+			}
+
+			return $content;
+		}
+
+		/**
+		 * Add text to a PDF content stream.
+		 *
+		 * @param string $text Text.
+		 * @param int    $x X coordinate.
+		 * @param int    $y Y coordinate.
+		 * @param int    $size Font size.
+		 * @param string $font Font resource key.
+		 * @param string $color Hex color.
+		 * @return string
+		 */
+		private static function pdf_text( $text, $x, $y, $size = 10, $font = 'F1', $color = '101828' ) {
+			$rgb = self::pdf_rgb( $color );
+
+			return sprintf(
+				"BT\n%.3F %.3F %.3F rg\n/%s %d Tf\n1 0 0 1 %d %d Tm\n(%s) Tj\nET\n",
+				$rgb[0],
+				$rgb[1],
+				$rgb[2],
+				'F2' === $font ? 'F2' : 'F1',
+				absint( $size ),
+				absint( $x ),
+				absint( $y ),
+				self::escape_pdf_text( self::sanitize_pdf_text( $text ) )
+			);
+		}
+
+		/**
+		 * Add a rectangle to a PDF content stream.
+		 *
+		 * @param int    $x X coordinate.
+		 * @param int    $y Y coordinate.
+		 * @param int    $width Width.
+		 * @param int    $height Height.
+		 * @param string $mode Draw mode.
+		 * @param string $color Hex color.
+		 * @return string
+		 */
+		private static function pdf_rect( $x, $y, $width, $height, $mode = 'stroke', $color = 'd9e4f5' ) {
+			$rgb      = self::pdf_rgb( $color );
+			$operator = 'fill' === $mode ? 'f' : 'S';
+			$color_op = 'fill' === $mode ? 'rg' : 'RG';
+
+			return sprintf(
+				"q\n%.3F %.3F %.3F %s\n%d %d %d %d re\n%s\nQ\n",
+				$rgb[0],
+				$rgb[1],
+				$rgb[2],
+				$color_op,
+				absint( $x ),
+				absint( $y ),
+				absint( $width ),
+				absint( $height ),
+				$operator
+			);
+		}
+
+		/**
+		 * Add a line to a PDF content stream.
+		 *
+		 * @param int    $x1 Start X.
+		 * @param int    $y1 Start Y.
+		 * @param int    $x2 End X.
+		 * @param int    $y2 End Y.
+		 * @param string $color Hex color.
+		 * @return string
+		 */
+		private static function pdf_line( $x1, $y1, $x2, $y2, $color = 'd9e4f5' ) {
+			$rgb = self::pdf_rgb( $color );
+
+			return sprintf(
+				"q\n%.3F %.3F %.3F RG\n1 w\n%d %d m\n%d %d l\nS\nQ\n",
+				$rgb[0],
+				$rgb[1],
+				$rgb[2],
+				absint( $x1 ),
+				absint( $y1 ),
+				absint( $x2 ),
+				absint( $y2 )
+			);
+		}
+
+		/**
+		 * Convert a hex color to PDF RGB values.
+		 *
+		 * @param string $hex Hex color.
+		 * @return array<int, float>
+		 */
+		private static function pdf_rgb( $hex ) {
+			$hex = preg_replace( '/[^a-fA-F0-9]/', '', (string) $hex );
+			$hex = 6 === strlen( $hex ) ? $hex : '101828';
+
+			return array(
+				hexdec( substr( $hex, 0, 2 ) ) / 255,
+				hexdec( substr( $hex, 2, 2 ) ) / 255,
+				hexdec( substr( $hex, 4, 2 ) ) / 255,
+			);
+		}
+
+		/**
+		 * Build a small single-page PDF using core PDF fonts.
+		 *
+		 * @param string $content PDF page content stream.
+		 * @return string
+		 */
+		private static function build_simple_pdf( $content ) {
+			$page_width  = 612;
+			$page_height = 792;
+			$content     = (string) $content;
+
+			$objects   = array();
+			$objects[] = '<< /Type /Catalog /Pages 2 0 R >>';
+			$objects[] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+			$objects[] = sprintf( '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>', $page_width, $page_height );
+			$objects[] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+			$objects[] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';
+			$objects[] = "<< /Length " . strlen( $content ) . " >>\nstream\n" . $content . "endstream";
+
+			$pdf     = "%PDF-1.4\n";
+			$offsets = array( 0 );
+
+			foreach ( $objects as $index => $object ) {
+				$offsets[] = strlen( $pdf );
+				$pdf     .= ( $index + 1 ) . " 0 obj\n" . $object . "\nendobj\n";
+			}
+
+			$xref_offset = strlen( $pdf );
+			$pdf        .= "xref\n0 " . ( count( $objects ) + 1 ) . "\n";
+			$pdf        .= "0000000000 65535 f \n";
+
+			for ( $i = 1; $i <= count( $objects ); $i++ ) {
+				$pdf .= sprintf( "%010d 00000 n \n", $offsets[ $i ] );
+			}
+
+			$pdf .= "trailer\n<< /Size " . ( count( $objects ) + 1 ) . " /Root 1 0 R >>\n";
+			$pdf .= "startxref\n" . $xref_offset . "\n%%EOF";
+
+			return $pdf;
+		}
+
+		/**
+		 * Escape a text string for PDF content streams.
+		 *
+		 * @param string $text Text.
+		 * @return string
+		 */
+		private static function escape_pdf_text( $text ) {
+			return str_replace( array( '\\', '(', ')' ), array( '\\\\', '\\(', '\\)' ), $text );
 		}
 	}
 
